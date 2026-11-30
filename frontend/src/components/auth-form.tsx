@@ -4,6 +4,10 @@ import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import {
+  AUTH_RETURN_TO_KEY,
+  getSafeReturnPath,
+} from "@/lib/auth-redirect";
 
 export function AuthForm({
   initialMode,
@@ -26,6 +30,10 @@ export function AuthForm({
     event.preventDefault();
     setLoading(true);
     setMessage("");
+    const returnTo = getSafeReturnPath(
+      new URLSearchParams(window.location.search).get("next"),
+      window.location.origin,
+    );
 
     try {
       if (!supabase) {
@@ -50,8 +58,9 @@ export function AuthForm({
       } else if (mode === "signup") {
         setMessage("Account created. Check your email and confirm.");
       } else {
+        window.sessionStorage.removeItem(AUTH_RETURN_TO_KEY);
         if (onSuccess) onSuccess();
-        else router.replace("/");
+        else router.replace(returnTo);
       }
     } catch (error) {
       setMessage(
@@ -72,13 +81,27 @@ export function AuthForm({
         return;
       }
 
+      const returnTo = getSafeReturnPath(
+        new URLSearchParams(window.location.search).get("next"),
+        window.location.origin,
+      );
+      if (returnTo === "/") {
+        window.sessionStorage.removeItem(AUTH_RETURN_TO_KEY);
+      } else {
+        window.sessionStorage.setItem(AUTH_RETURN_TO_KEY, returnTo);
+      }
+
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: { redirectTo: window.location.origin },
       });
 
-      if (error) setMessage(error.message);
+      if (error) {
+        window.sessionStorage.removeItem(AUTH_RETURN_TO_KEY);
+        setMessage(error.message);
+      }
     } catch (error) {
+      window.sessionStorage.removeItem(AUTH_RETURN_TO_KEY);
       setMessage(
         error instanceof Error ? error.message : "Could not start Google sign-in.",
       );

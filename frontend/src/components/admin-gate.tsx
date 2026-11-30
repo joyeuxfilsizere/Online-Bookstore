@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth-provider";
 import { apiRequest, type Profile } from "@/lib/api";
 import { AdminShell } from "@/components/admin-shell";
@@ -10,13 +10,14 @@ import { AdminShell } from "@/components/admin-shell";
 export function AdminGate({ children }: { children: React.ReactNode }) {
   const { session, loading } = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [checking, setChecking] = useState(true);
 
   useEffect(() => {
     if (loading) return;
     if (!session) {
-      router.replace("/login");
+      router.replace(`/login?next=${encodeURIComponent(pathname)}`);
       return;
     }
 
@@ -35,7 +36,7 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
     return () => {
       ignore = true;
     };
-  }, [loading, session, router]);
+  }, [loading, session, router, pathname]);
 
   if (loading || checking) {
     return <p className="admin-access-message">Checking admin access...</p>;

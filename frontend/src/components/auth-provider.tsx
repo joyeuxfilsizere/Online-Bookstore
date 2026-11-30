@@ -9,8 +9,13 @@ import {
   useRef,
   useState,
 } from "react";
+import { useRouter } from "next/navigation";
 import type { Session, User } from "@supabase/supabase-js";
 import { apiRequest, type Cart } from "@/lib/api";
+import {
+  AUTH_RETURN_TO_KEY,
+  getSafeReturnPath,
+} from "@/lib/auth-redirect";
 import { supabase } from "@/lib/supabase";
 
 function getCartCount(accessToken: string) {
@@ -44,6 +49,7 @@ const AuthContext = createContext<AuthContextValue>({
 });
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(Boolean(supabase));
   const [cartCount, setCartCount] = useState(0);
@@ -113,6 +119,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (cartRequestId.current === requestId) cartRequestId.current += 1;
     };
   }, [session]);
+
+  useEffect(() => {
+    if (loading || !session) return;
+
+    const pendingPath = window.sessionStorage.getItem(AUTH_RETURN_TO_KEY);
+    if (!pendingPath) return;
+
+    window.sessionStorage.removeItem(AUTH_RETURN_TO_KEY);
+    router.replace(getSafeReturnPath(pendingPath, window.location.origin));
+  }, [loading, session, router]);
 
   const value = useMemo(
     () => ({
