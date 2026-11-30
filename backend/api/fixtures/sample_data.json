@@ -1,0 +1,77 @@
+[
+  {
+    "model": "api.category",
+    "pk": 1,
+    "fields": {"name": "Fiction", "slug": "fiction"}
+  },
+  {
+    "model": "api.category",
+    "pk": 2,
+    "fields": {"name": "Technology", "slug": "technology"}
+  },
+  {
+    "model": "api.category",
+    "pk": 3,
+    "fields": {"name": "Biography", "slug": "biography"}
+  },
+  {
+    "model": "api.book",
+    "pk": 1,
+    "fields": {"category": 1, "title": "The River Between", "author": "Ngugi wa Thiong'o", "price": "8500.00", "cover_url": "/images/book-placeholder.svg", "stock": 12, "description": "A classic novel about tradition and change.", "isbn": "9780435902849", "is_active": true, "created_at": "2026-01-01T10:00:00Z"}
+  },
+  {
+    "model": "api.book",
+    "pk": 2,
+    "fields": {"category": 1, "title": "Things Fall Apart", "author": "Chinua Achebe", "price": "9000.00", "cover_url": "/images/book-placeholder.svg", "stock": 15, "description": "A novel of family, community, and colonial change.", "isbn": "9780385474542", "is_active": true, "created_at": "2026-01-02T10:00:00Z"}
+  },
+  {
+    "model": "api.book",
+    "pk": 3,
+    "fields": {"category": 1, "title": "The Alchemist", "author": "Paulo Coelho", "price": "6500.00", "cover_url": "/images/book-placeholder.svg", "stock": 20, "description": "A fable about following a personal dream.", "isbn": "9780061122415", "is_active": true, "created_at": "2026-01-03T10:00:00Z"}
+  },
+  {
+    "model": "api.book",
+    "pk": 4,
+    "fields": {"category": 2, "title": "Python Crash Course", "author": "Eric Matthes", "price": "18000.00", "cover_url": "/images/book-placeholder.svg", "stock": 8, "description": "A hands-on introduction to Python programming.", "isbn": "9781718502703", "is_active": true, "created_at": "2026-01-04T10:00:00Z"}
+  },
+  {
+    "model": "api.book",
+    "pk": 5,
+    "fields": {"category": 2, "title": "Eloquent JavaScript", "author": "Marijn Haverbeke", "price": "16000.00", "cover_url": "/images/book-placeholder.svg", "stock": 10, "description": "A modern introduction to JavaScript.", "isbn": "9781593279509", "is_active": true, "created_at": "2026-01-05T10:00:00Z"}
+  },
+  {
+    "model": "api.book",
+    "pk": 6,
+    "fields": {"category": 2, "title": "Clean Code", "author": "Robert C. Martin", "price": "22000.00", "cover_url": "/images/book-placeholder.svg", "stock": 7, "description": "A guide to writing readable, maintainable code.", "isbn": "9780132350884", "is_active": true, "created_at": "2026-01-06T10:00:00Z"}
+  },
+  {
+    "model": "api.book",
+    "pk": 7,
+    "fields": {"category": 2, "title": "Database Systems", "author": "Thomas Connolly", "price": "25000.00", "cover_url": "/images/book-placeholder.svg", "stock": 6, "description": "An introduction to relational database design.", "isbn": "9781292061184", "is_active": true, "created_at": "2026-01-07T10:00:00Z"}
+  },
+  {
+    "model": "api.book",
+    "pk": 8,
+    "fields": {"category": 3, "title": "Long Walk to Freedom", "author": "Nelson Mandela", "price": "14000.00", "cover_url": "/images/book-placeholder.svg", "stock": 9, "description": "The autobiography of Nelson Mandela.", "isbn": "9780316548182", "is_active": true, "created_at": "2026-01-08T10:00:00Z"}
+  },
+  {
+    "model": "api.book",
+    "pk": 9,
+    "fields": {"category": 3, "title": "Becoming", "author": "Michelle Obama", "price": "15000.00", "cover_url": "/images/book-placeholder.svg", "stock": 11, "description": "A memoir about personal growth and public life.", "isbn": "9781524763137", "is_active": true, "created_at": "2026-01-09T10:00:00Z"}
+  },
+  {
+    "model": "api.book",
+    "pk": 10,
+    "fields": {"category": 1, "title": "The Midnight Library", "author": "Matt Haig", "price": "12000.00", "cover_url": "/images/book-placeholder.svg", "stock": 14, "description": "A novel about choices and alternate lives.", "isbn": "9780525559474", "is_active": true, "created_at": "2026-01-10T10:00:00Z"}
+  },
+  {
+    "model": "api.book",
+    "pk": 11,
+    "fields": {"category": 2, "title": "Designing Data-Intensive Applications", "author": "Martin Kleppmann", "price": "28000.00", "cover_url": "/images/book-placeholder.svg", "stock": 5, "description": "A guide to reliable, scalable application systems.", "isbn": "9781449373320", "is_active": true, "created_at": "2026-01-11T10:00:00Z"}
+  },
+  {
+    "model": "api.book",
+    "pk": 12,
+    "fields": {"category": 3, "title": "The Story of My Life", "author": "Helen Keller", "price": "7000.00", "cover_url": "/images/book-placeholder.svg", "stock": 16, "description": "The memoir of Helen Keller.", "isbn": "9780486290726", "is_active": true, "created_at": "2026-01-12T10:00:00Z"}
+  }
+]
