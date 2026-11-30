@@ -37,13 +37,15 @@ The frontend runs at `http://localhost:3000`.
 ## Supabase setup
 
 1. Create a Supabase project.
-2. Enable email confirmation in Supabase Auth and configure SMTP for email delivery.
-3. Configure Google as an OAuth provider in Supabase Auth using a Google OAuth client. Set the authorized redirect URI in Google to `https://<project-ref>.supabase.co/auth/v1/callback`.
+2. In **Authentication → Providers**, ensure Email is enabled. Enable email confirmation and configure SMTP for confirmation email delivery.
+3. To enable Google sign-in, create an OAuth client in Google Cloud, enable the Google provider in **Supabase → Authentication → Providers**, and enter the Google client ID and secret there. Set the authorized redirect URI in Google to `https://<project-ref>.supabase.co/auth/v1/callback`.
 4. Add `http://localhost:3000` to Supabase's allowed redirect URLs; add the production frontend URL when deploying.
 5. Set the project URL and anonymous key in `frontend/.env.local`.
 6. Set `SUPABASE_URL`, `SUPABASE_JWT_AUDIENCE`, and `SUPABASE_JWT_ISSUER` in `backend/.env`.
 7. Create a profile row for an administrator in Django Admin and set its role to `admin`.
 8. Customers receive an application profile automatically when they authenticate.
+
+If Google sign-in reports `Unsupported provider: provider is not enabled`, the Google provider is not enabled in the Supabase project or its OAuth client credentials are missing. Configure it in the Supabase dashboard; do not put the Google client secret in the frontend.
 
 The frontend must send the Supabase access token as `Authorization: Bearer <token>`.
 Open `http://localhost:3000/oauth/consent` to start Google sign-in directly.

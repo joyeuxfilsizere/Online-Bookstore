@@ -26,49 +26,59 @@ export function AuthForm({
     setLoading(true);
     setMessage("");
 
-    if (!supabase) {
-      setMessage("Supabase environment variables are not configured.");
+    try {
+      if (!supabase) {
+        setMessage("Supabase environment variables are not configured.");
+        return;
+      }
+
+      const result =
+        mode === "signup"
+          ? await supabase.auth.signUp({
+              email,
+              password,
+              options: { emailRedirectTo: window.location.origin },
+            })
+          : await supabase.auth.signInWithPassword({ email, password });
+
+      if (result.error) {
+        setMessage(result.error.message);
+      } else if (mode === "signup") {
+        setMessage("Account created. Check your email and confirm.");
+      } else {
+        if (onSuccess) onSuccess();
+        else router.replace("/");
+      }
+    } catch (error) {
+      setMessage(
+        error instanceof Error ? error.message : "Could not complete the request.",
+      );
+    } finally {
       setLoading(false);
-      return;
     }
-
-    const result =
-      mode === "signup"
-        ? await supabase.auth.signUp({
-            email,
-            password,
-            options: { emailRedirectTo: window.location.origin },
-          })
-        : await supabase.auth.signInWithPassword({ email, password });
-
-    if (result.error) {
-      setMessage(result.error.message);
-    } else if (mode === "signup") {
-      setMessage("Account created. Check your email and confirm.");
-    } else {
-      if (onSuccess) onSuccess();
-      else router.replace("/");
-    }
-    setLoading(false);
   }
 
   async function signInWithGoogle() {
     setLoading(true);
     setMessage("");
 
-    if (!supabase) {
-      setMessage("Supabase environment variables are not configured.");
-      setLoading(false);
-      return;
-    }
+    try {
+      if (!supabase) {
+        setMessage("Supabase environment variables are not configured.");
+        return;
+      }
 
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: window.location.origin },
-    });
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: window.location.origin },
+      });
 
-    if (error) {
-      setMessage(error.message);
+      if (error) setMessage(error.message);
+    } catch (error) {
+      setMessage(
+        error instanceof Error ? error.message : "Could not start Google sign-in.",
+      );
+    } finally {
       setLoading(false);
     }
   }
