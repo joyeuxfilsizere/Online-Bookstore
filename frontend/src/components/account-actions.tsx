@@ -1,15 +1,48 @@
 "use client";
 
 import { useState } from "react";
-import { LogIn, LogOut, UserPlus, X } from "lucide-react";
+import type { User } from "@supabase/supabase-js";
+import { ChevronDown, LogIn, LogOut, UserPlus, X } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
 import { AuthForm } from "@/components/auth-form";
+import { Avatar } from "@/components/ui/avatar";
+import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import { supabase } from "@/lib/supabase";
 
 type DialogMode = "login" | "register" | "logout" | null;
 
+function getMetadataString(user: User, key: string) {
+  const value = user.user_metadata[key];
+  return typeof value === "string" && value.trim() ? value.trim() : undefined;
+}
+
+function getDisplayName(user: User) {
+  return (
+    getMetadataString(user, "full_name") ??
+    getMetadataString(user, "name") ??
+    user.email?.split("@")[0] ??
+    "Account"
+  );
+}
+
+function getAvatarUrl(user: User) {
+  const value =
+    getMetadataString(user, "avatar_url") ?? getMetadataString(user, "picture");
+  if (!value) return undefined;
+
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" ? url.href : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export function AccountActions() {
   const { session } = useAuth();
+  const user = session?.user;
+  const displayName = user ? getDisplayName(user) : "";
+  const avatarUrl = user ? getAvatarUrl(user) : undefined;
   const [dialog, setDialog] = useState<DialogMode>(null);
   const [error, setError] = useState("");
   const [working, setWorking] = useState(false);
@@ -22,22 +55,56 @@ export function AccountActions() {
 
     setWorking(true);
     setError("");
-    const { error: signOutError } = await supabase.auth.signOut();
-    setWorking(false);
-    if (signOutError) {
-      setError(signOutError.message);
-      return;
+    try {
+      const { error: signOutError } = await supabase.auth.signOut();
+      if (signOutError) {
+        setError(signOutError.message);
+        return;
+      }
+      setDialog(null);
+    } catch (signOutError) {
+      setError(
+        signOutError instanceof Error
+          ? signOutError.message
+          : "Could not log out.",
+      );
+    } finally {
+      setWorking(false);
     }
-    setDialog(null);
   }
 
   return (
     <>
-      {session ? (
-        <button className="nav-action" type="button" onClick={() => setDialog("logout")}>
-          <LogOut size={16} aria-hidden="true" />
-          Logout
-        </button>
+      {user ? (
+        <DropdownMenu
+          label={`Account menu for ${displayName}`}
+          trigger={
+            <span className="account-trigger">
+              <Avatar
+                key={avatarUrl ?? "fallback"}
+                name={displayName}
+                src={avatarUrl}
+              />
+              <span className="account-trigger-name">{displayName}</span>
+              <ChevronDown size={16} aria-hidden="true" />
+            </span>
+          }
+        >
+          <div className="account-dropdown-user">
+            <strong>{displayName}</strong>
+            {user.email ? <span>{user.email}</span> : null}
+          </div>
+          <div className="account-dropdown-separator" />
+          <button
+            className="account-dropdown-item"
+            type="button"
+            disabled={working}
+            onClick={() => setDialog("logout")}
+          >
+            <LogOut size={16} aria-hidden="true" />
+            Log out
+          </button>
+        </DropdownMenu>
       ) : (
         <>
           <button className="nav-action" type="button" onClick={() => setDialog("login")}>

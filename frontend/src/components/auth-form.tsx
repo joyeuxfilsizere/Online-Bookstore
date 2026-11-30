@@ -16,6 +16,7 @@ export function AuthForm({
 }) {
   const router = useRouter();
   const [mode, setMode] = useState<"signin" | "signup">(initialMode);
+  const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
@@ -37,7 +38,10 @@ export function AuthForm({
           ? await supabase.auth.signUp({
               email,
               password,
-              options: { emailRedirectTo: window.location.origin },
+              options: {
+                data: { full_name: fullName.trim() },
+                emailRedirectTo: window.location.origin,
+              },
             })
           : await supabase.auth.signInWithPassword({ email, password });
 
@@ -89,6 +93,19 @@ export function AuthForm({
         <p className="eyebrow">{mode === "signin" ? "Welcome back" : "Join us"}</p>
         <h1>{mode === "signin" ? "Sign in" : "Create account"}</h1>
         <form onSubmit={submit} className="stack-form">
+          {mode === "signup" ? (
+            <label>
+              Full name
+              <input
+                type="text"
+                value={fullName}
+                onChange={(event) => setFullName(event.target.value)}
+                autoComplete="name"
+                maxLength={150}
+                required
+              />
+            </label>
+          ) : null}
           <label>
             Email
             <input

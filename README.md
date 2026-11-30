@@ -45,6 +45,8 @@ The frontend runs at `http://localhost:3000`.
 7. Create a profile row for an administrator in Django Admin and set its role to `admin`.
 8. Customers receive an application profile automatically when they authenticate.
 
+Email registration collects a full name and saves it to Supabase user metadata. Google sign-in uses the name and avatar from the Google profile; existing accounts without profile metadata fall back to the email name and initials.
+
 If Google sign-in reports `Unsupported provider: provider is not enabled`, the Google provider is not enabled in the Supabase project or its OAuth client credentials are missing. Configure it in the Supabase dashboard; do not put the Google client secret in the frontend.
 
 The frontend must send the Supabase access token as `Authorization: Bearer <token>`.
