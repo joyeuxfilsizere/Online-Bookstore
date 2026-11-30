@@ -54,7 +54,7 @@ Open `http://localhost:3000/oauth/consent` to start Google sign-in directly.
 
 ## Local admin access
 
-There are two admin panels:
+The storefront admin dashboard is the primary admin interface and uses the same Supabase sign-in as customers. The old Django admin URL redirects there. The Django admin panel remains available for setup and maintenance only.
 
 1. Start the Docker Compose services from the repository root:
 
@@ -70,9 +70,9 @@ There are two admin panels:
    ```
 
    Enter a Django username, email, and password when prompted. These credentials are separate from your Supabase login.
-4. Open `http://127.0.0.1:8000/admin/` and sign in with that Django superuser.
+4. Open `http://127.0.0.1:8000/django-admin/` and sign in with that Django superuser.
 5. In **Profiles**, find your Supabase account by matching its user ID with the UID in **Supabase → Authentication → Users**. Change its role to `Admin` and save.
-6. Open or reload `http://localhost:3000/admin`. This is the BookStore admin dashboard and requires your Supabase account to have the `Admin` role.
+6. Open or reload `http://localhost:3000/admin` and sign in with your Supabase account. The same dashboard is opened by `http://127.0.0.1:8000/admin/`; only profiles with the `Admin` role can access it.
 
 Do not add an admin role to the public registration form. Admin permissions are assigned by a trusted administrator.
 

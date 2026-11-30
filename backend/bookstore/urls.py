@@ -26,12 +26,18 @@ def storefront_redirect(request):
     return redirect(os.getenv("FRONTEND_URL", "http://localhost:3000"))
 
 
+def admin_dashboard_redirect(request):
+    frontend_url = os.getenv("FRONTEND_URL", "http://localhost:3000").rstrip("/")
+    return redirect(f"{frontend_url}/admin")
+
+
 def healthcheck(request):
     return JsonResponse({"status": "ok"})
 
 urlpatterns = [
     path("", storefront_redirect, name="storefront"),
-    path('admin/', admin.site.urls),
+    path("admin/", admin_dashboard_redirect, name="admin-dashboard"),
+    path("django-admin/", admin.site.urls),
     path('health/', healthcheck, name='health'),
     path('api/', include('api.urls')),
 ]
