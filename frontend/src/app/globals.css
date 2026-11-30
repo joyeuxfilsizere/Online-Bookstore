@@ -538,6 +538,27 @@ a {
   font-weight: 700;
 }
 
+.checkout-success {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+}
+
+.checkout-success h3 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 24px;
+}
+
+.checkout-success a {
+  color: var(--green);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.checkout-success .text-button {
+  margin: 0;
+}
+
 .cart-drawer .cart-row {
   grid-template-columns: minmax(0, 1fr);
   gap: 14px;
