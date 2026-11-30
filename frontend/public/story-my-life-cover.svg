@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600">
+  <defs>
+    <linearGradient id="paper" x2="0" y2="1">
+      <stop stop-color="#f4e8cc"/>
+      <stop offset="1" stop-color="#ddc59b"/>
+    </linearGradient>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="6" cy="6" r="2" fill="#7f7359" opacity=".35"/>
+      <circle cx="16" cy="6" r="2" fill="#7f7359" opacity=".35"/>
+      <circle cx="6" cy="16" r="2" fill="#7f7359" opacity=".35"/>
+      <circle cx="16" cy="16" r="2" fill="#7f7359" opacity=".35"/>
+    </pattern>
+  </defs>
+  <rect width="400" height="600" fill="#594f3e"/>
+  <rect x="18" y="18" width="364" height="564" rx="6" fill="url(#paper)"/>
+  <rect x="30" y="30" width="340" height="540" fill="none" stroke="#987d50" stroke-width="2"/>
+  <path d="M85 100h230M85 514h230" stroke="#987d50" stroke-width="2"/>
+  <rect x="104" y="174" width="192" height="196" rx="96" fill="#cbb58a"/>
+  <path d="M129 308c9-46 36-77 71-77s62 31 71 77v41H129Z" fill="#6c7966"/>
+  <circle cx="200" cy="224" r="40" fill="#e1cfaa"/>
+  <path d="M164 213c7-31 27-48 53-40 16 5 23 19 24 36-21-9-47-10-77 4Z" fill="#5b5546"/>
+  <path d="M184 228c10 6 22 6 32 0" fill="none" stroke="#887757" stroke-width="2"/>
+  <rect x="70" y="392" width="260" height="54" fill="url(#dots)" opacity=".8"/>
+  <text x="200" y="474" fill="#403b31" font-family="Georgia,serif" font-size="26" text-anchor="middle" letter-spacing="2">THE STORY OF</text>
+  <text x="200" y="508" fill="#403b31" font-family="Georgia,serif" font-size="28" text-anchor="middle" letter-spacing="2">MY LIFE</text>
+  <text x="200" y="548" fill="#655c49" font-family="Arial,sans-serif" font-size="13" text-anchor="middle" letter-spacing="3">HELEN KELLER</text>
+</svg>

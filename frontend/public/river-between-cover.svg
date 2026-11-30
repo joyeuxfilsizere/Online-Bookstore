@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#dfc89a"/>
+      <stop offset="1" stop-color="#f2e7ca"/>
+    </linearGradient>
+    <linearGradient id="river" x2="1" y2="1">
+      <stop stop-color="#577f79"/>
+      <stop offset="1" stop-color="#264e54"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="600" fill="#243d34"/>
+  <rect x="18" y="18" width="364" height="564" rx="6" fill="url(#sky)"/>
+  <circle cx="302" cy="142" r="44" fill="#c79151" opacity=".8"/>
+  <path d="M18 281 106 174l67 78 71-119 138 160v289H18Z" fill="#526c4b"/>
+  <path d="m18 336 111-100 67 70 86-125 100 133v268H18Z" fill="#324f3c"/>
+  <path d="M196 289c-28 55-7 89-47 143-24 33-44 66-58 150h233c-49-91-87-134-76-189 10-49-18-71-52-104Z" fill="url(#river)"/>
+  <path d="M209 320c-9 54-39 91-50 132m105 35c-26-35-43-70-38-106" fill="none" stroke="#d7ddc5" stroke-opacity=".48" stroke-width="5"/>
+  <path d="M45 450h310" stroke="#d8c493" stroke-opacity=".8"/>
+  <text x="200" y="486" fill="#fff9e8" font-family="Georgia,serif" font-size="29" text-anchor="middle" letter-spacing="2">THE RIVER</text>
+  <text x="200" y="522" fill="#fff9e8" font-family="Georgia,serif" font-size="29" text-anchor="middle" letter-spacing="2">BETWEEN</text>
+  <text x="200" y="555" fill="#ecddba" font-family="Arial,sans-serif" font-size="12" text-anchor="middle" letter-spacing="2">NGUGI WA THIONG'O</text>
+</svg>

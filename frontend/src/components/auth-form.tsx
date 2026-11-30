@@ -1,0 +1,132 @@
+"use client";
+
+import Link from "next/link";
+import { FormEvent, useState } from "react";
+import { useRouter } from "next/navigation";
+import { supabase } from "@/lib/supabase";
+
+export function AuthForm({
+  initialMode,
+  isModal = false,
+  onSuccess,
+}: {
+  initialMode: "signin" | "signup";
+  isModal?: boolean;
+  onSuccess?: () => void;
+}) {
+  const router = useRouter();
+  const [mode, setMode] = useState<"signin" | "signup">(initialMode);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setLoading(true);
+    setMessage("");
+
+    if (!supabase) {
+      setMessage("Supabase environment variables are not configured.");
+      setLoading(false);
+      return;
+    }
+
+    const result =
+      mode === "signup"
+        ? await supabase.auth.signUp({
+            email,
+            password,
+            options: { emailRedirectTo: window.location.origin },
+          })
+        : await supabase.auth.signInWithPassword({ email, password });
+
+    if (result.error) {
+      setMessage(result.error.message);
+    } else if (mode === "signup") {
+      setMessage("Account created. Check your email and confirm.");
+    } else {
+      if (onSuccess) onSuccess();
+      else router.replace("/");
+    }
+    setLoading(false);
+  }
+
+  async function signInWithGoogle() {
+    setLoading(true);
+    setMessage("");
+
+    if (!supabase) {
+      setMessage("Supabase environment variables are not configured.");
+      setLoading(false);
+      return;
+    }
+
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: window.location.origin },
+    });
+
+    if (error) {
+      setMessage(error.message);
+      setLoading(false);
+    }
+  }
+
+  return (
+    <>
+      <section className={`auth-card${isModal ? " auth-card-modal" : ""}`}>
+        <p className="eyebrow">{mode === "signin" ? "Welcome back" : "Join us"}</p>
+        <h1>{mode === "signin" ? "Sign in" : "Create account"}</h1>
+        <form onSubmit={submit} className="stack-form">
+          <label>
+            Email
+            <input
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              required
+            />
+          </label>
+          <label>
+            Password
+            <input
+              type="password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              minLength={6}
+              required
+            />
+          </label>
+          <button type="submit" disabled={loading}>
+            {loading ? "Please wait..." : mode === "signin" ? "Sign in" : "Sign up"}
+          </button>
+        </form>
+        <div className="auth-divider"><span>or</span></div>
+        <button
+          className="oauth-button"
+          type="button"
+          disabled={loading}
+          onClick={signInWithGoogle}
+        >
+          Continue with Google
+        </button>
+        {message ? <p className="status">{message}</p> : null}
+        <button
+          className="text-button"
+          type="button"
+          onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
+        >
+          {mode === "signin"
+            ? "Need an account? Register"
+            : "Already have an account? Login"}
+        </button>
+        {!isModal ? (
+          <p className="auth-back">
+            <Link href="/">Back to books</Link>
+          </p>
+        ) : null}
+      </section>
+    </>
+  );
+}

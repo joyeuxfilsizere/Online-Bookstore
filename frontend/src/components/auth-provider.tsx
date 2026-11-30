@@ -1,0 +1,146 @@
+"use client";
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import type { Session, User } from "@supabase/supabase-js";
+import { apiRequest, type Cart } from "@/lib/api";
+import { supabase } from "@/lib/supabase";
+
+function getCartCount(accessToken: string) {
+  return apiRequest<Cart>("/cart/", accessToken).then((cart) =>
+    cart.items.reduce((total, item) => total + item.qty, 0),
+  );
+}
+
+type AuthContextValue = {
+  session: Session | null;
+  user: User | null;
+  loading: boolean;
+  cartCount: number;
+  cartCountError: string;
+  refreshCartCount: () => Promise<void>;
+  cartDrawerOpen: boolean;
+  openCartDrawer: () => void;
+  closeCartDrawer: () => void;
+};
+
+const AuthContext = createContext<AuthContextValue>({
+  session: null,
+  user: null,
+  loading: true,
+  cartCount: 0,
+  cartCountError: "",
+  refreshCartCount: async () => {},
+  cartDrawerOpen: false,
+  openCartDrawer: () => {},
+  closeCartDrawer: () => {},
+});
+
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const [session, setSession] = useState<Session | null>(null);
+  const [loading, setLoading] = useState(Boolean(supabase));
+  const [cartCount, setCartCount] = useState(0);
+  const [cartCountError, setCartCountError] = useState("");
+  const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
+  const cartRequestId = useRef(0);
+
+  const openCartDrawer = useCallback(() => setCartDrawerOpen(true), []);
+  const closeCartDrawer = useCallback(() => setCartDrawerOpen(false), []);
+
+  const refreshCartCount = useCallback(async () => {
+    if (!session) return;
+
+    const requestId = ++cartRequestId.current;
+    try {
+      const count = await getCartCount(session.access_token);
+      if (requestId !== cartRequestId.current) return;
+      setCartCount(count);
+      setCartCountError("");
+    } catch (error) {
+      if (requestId !== cartRequestId.current) return;
+      setCartCountError(
+        error instanceof Error ? error.message : "Could not load cart count.",
+      );
+    }
+  }, [session]);
+
+  useEffect(() => {
+    if (!supabase) {
+      return;
+    }
+
+    supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session);
+      setLoading(false);
+    });
+
+    const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      setSession(nextSession);
+      setLoading(false);
+      if (!nextSession) {
+        cartRequestId.current += 1;
+        setCartCount(0);
+        setCartCountError("");
+      }
+    });
+
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (!session) return;
+    const requestId = ++cartRequestId.current;
+    getCartCount(session.access_token)
+      .then((count) => {
+        if (requestId !== cartRequestId.current) return;
+        setCartCount(count);
+        setCartCountError("");
+      })
+      .catch((error: unknown) => {
+        if (requestId !== cartRequestId.current) return;
+        setCartCountError(
+          error instanceof Error ? error.message : "Could not load cart count.",
+        );
+      });
+    return () => {
+      if (cartRequestId.current === requestId) cartRequestId.current += 1;
+    };
+  }, [session]);
+
+  const value = useMemo(
+    () => ({
+      session,
+      user: session?.user ?? null,
+      loading,
+      cartCount,
+      cartCountError,
+      refreshCartCount,
+      cartDrawerOpen,
+      openCartDrawer,
+      closeCartDrawer,
+    }),
+    [
+      session,
+      loading,
+      cartCount,
+      cartCountError,
+      refreshCartCount,
+      cartDrawerOpen,
+      openCartDrawer,
+      closeCartDrawer,
+    ],
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth() {
+  return useContext(AuthContext);
+}
