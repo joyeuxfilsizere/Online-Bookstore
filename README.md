@@ -42,7 +42,7 @@ The frontend runs at `http://localhost:3000`.
 4. Add `http://localhost:3000` to Supabase's allowed redirect URLs; add the production frontend URL when deploying.
 5. Set the project URL and anonymous key in `frontend/.env.local`.
 6. Set `SUPABASE_URL`, `SUPABASE_JWT_AUDIENCE`, and `SUPABASE_JWT_ISSUER` in `backend/.env`.
-7. Create a profile row for an administrator in Django Admin and set its role to `admin`.
+7. Grant an account the admin role by following [Local admin access](#local-admin-access).
 8. Customers receive an application profile automatically when they authenticate.
 
 Email registration collects a full name and saves it to Supabase user metadata. Google sign-in uses the name and avatar from the Google profile; existing accounts without profile metadata fall back to the email name and initials.
@@ -54,21 +54,25 @@ Open `http://localhost:3000/oauth/consent` to start Google sign-in directly.
 
 ## Local admin access
 
-The frontend admin dashboard is at `http://localhost:3000/admin`. Access requires a Supabase-authenticated user whose Django `Profile.role` is `admin`.
+There are two admin panels:
 
-1. Configure Supabase using the steps above and restart the frontend and backend.
-2. Register your account in the storefront and sign in.
-3. Visit `http://localhost:3000/profile` once to create the Django profile for the signed-in Supabase user.
-4. Create a local Django superuser:
+1. Start the Docker Compose services from the repository root:
 
    ```powershell
-   cd backend
-   $env:POSTGRES_HOST="sqlite"
-   .\.venv\Scripts\python.exe manage.py createsuperuser
+   docker compose up --build -d
    ```
 
-5. Sign in at `http://127.0.0.1:8000/admin/`, open **Profiles**, and change your profile's role to `Admin`.
-6. Open `http://localhost:3000/admin`.
+2. Sign in to the storefront with your Supabase account, then visit `http://localhost:3000/profile` once to create its Django profile. Saving your name there makes the profile easier to identify.
+3. From the repository root, create a Django superuser for the same Docker PostgreSQL database:
+
+   ```powershell
+   docker compose exec backend python manage.py createsuperuser
+   ```
+
+   Enter a Django username, email, and password when prompted. These credentials are separate from your Supabase login.
+4. Open `http://127.0.0.1:8000/admin/` and sign in with that Django superuser.
+5. In **Profiles**, find your Supabase account by matching its user ID with the UID in **Supabase → Authentication → Users**. Change its role to `Admin` and save.
+6. Open or reload `http://localhost:3000/admin`. This is the BookStore admin dashboard and requires your Supabase account to have the `Admin` role.
 
 Do not add an admin role to the public registration form. Admin permissions are assigned by a trusted administrator.
 
