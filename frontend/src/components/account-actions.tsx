@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { ChevronDown, LogIn, LogOut, UserPlus, X } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth-provider";
 import { AuthForm } from "@/components/auth-form";
 import { Avatar } from "@/components/ui/avatar";
@@ -39,6 +40,7 @@ function getAvatarUrl(user: User) {
 }
 
 export function AccountActions() {
+  const router = useRouter();
   const { session } = useAuth();
   const user = session?.user;
   const displayName = user ? getDisplayName(user) : "";
@@ -62,6 +64,7 @@ export function AccountActions() {
         return;
       }
       setDialog(null);
+      router.replace("/");
     } catch (signOutError) {
       setError(
         signOutError instanceof Error
