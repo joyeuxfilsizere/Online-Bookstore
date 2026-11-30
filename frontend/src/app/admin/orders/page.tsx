@@ -4,6 +4,14 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/components/auth-provider";
 import { AdminGate } from "@/components/admin-gate";
 import { apiRequest, formatRwf, type Order, type PaginatedResponse } from "@/lib/api";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { PackageCheck } from "lucide-react";
 
 const statuses = ["pending", "paid", "processing", "shipped", "completed", "cancelled"];
 
@@ -52,30 +60,68 @@ export default function AdminOrdersPage() {
 
   return (
     <AdminGate>
-      <main className="content-page admin-page">
-        <p className="eyebrow">Fulfillment</p>
-        <h1>Orders</h1>
-        {message ? <p className="status">{message}</p> : null}
-        {orders.length ? (
-          <div className="admin-order-list">
-            {orders.map((order) => (
-              <article className="admin-order-row" key={order.id}>
-                <div>
-                  <strong>Order #{order.id}</strong>
-                  <span>{new Date(order.created_at).toLocaleString()}</span>
-                </div>
-                <strong>{formatRwf(order.total)}</strong>
-                <label>Status
-                  <select value={order.status} onChange={(event) => updateStatus(order, event.target.value)}>
-                    {statuses.map((status) => <option key={status} value={status}>{status}</option>)}
-                  </select>
-                </label>
-              </article>
-            ))}
+      <main className="admin-content">
+        <div className="admin-page-heading">
+          <div>
+            <p className="admin-eyebrow">Fulfillment</p>
+            <h1>Orders</h1>
+            <p className="admin-page-description">
+              Review purchases and keep each order moving.
+            </p>
           </div>
-        ) : (
-          <p className="status">No orders found.</p>
-        )}
+        </div>
+        {message ? <p className="admin-alert" role="status">{message}</p> : null}
+        <Card className="admin-panel admin-management-card">
+          <CardHeader className="admin-panel-header">
+            <div>
+              <CardTitle><PackageCheck size={18} aria-hidden="true" /> All orders</CardTitle>
+              <CardDescription>Update order status as you fulfill purchases.</CardDescription>
+            </div>
+            <span className="admin-count-badge">{orders.length} orders</span>
+          </CardHeader>
+          <CardContent>
+            {orders.length ? (
+              <div className="admin-table-scroll">
+                <table className="admin-data-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Order</th>
+                      <th scope="col">Placed</th>
+                      <th scope="col">Total</th>
+                      <th scope="col">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {orders.map((order) => (
+                      <tr key={order.id}>
+                        <th scope="row">#{order.id}</th>
+                        <td>{new Date(order.created_at).toLocaleString()}</td>
+                        <td>{formatRwf(order.total)}</td>
+                        <td>
+                          <label className="visually-hidden" htmlFor={`order-status-${order.id}`}>
+                            Update status for order #{order.id}
+                          </label>
+                          <select
+                            className="admin-order-select"
+                            id={`order-status-${order.id}`}
+                            value={order.status}
+                            onChange={(event) => updateStatus(order, event.target.value)}
+                          >
+                            {statuses.map((status) => (
+                              <option key={status} value={status}>{status}</option>
+                            ))}
+                          </select>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p className="admin-empty-state">No orders found yet.</p>
+            )}
+          </CardContent>
+        </Card>
       </main>
     </AdminGate>
   );

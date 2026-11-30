@@ -11,6 +11,13 @@ import {
 } from "@/lib/api";
 import { Archive, Layers3, Plus } from "lucide-react";
 import { BookCover } from "@/components/book-cover";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 
 const emptyBook = {
   title: "",
@@ -134,74 +141,102 @@ export default function AdminBooksPage() {
 
   return (
     <AdminGate>
-      <main className="content-page admin-page">
-        <p className="eyebrow">Content management</p>
-        <h1>Books and categories</h1>
-        {message ? <p className="status">{message}</p> : null}
+      <main className="admin-content">
+        <div className="admin-page-heading">
+          <div>
+            <p className="admin-eyebrow">Inventory</p>
+            <h1>Books and categories</h1>
+            <p className="admin-page-description">
+              Build and maintain the titles available in your bookstore.
+            </p>
+          </div>
+        </div>
+        {message ? <p className="admin-alert" role="status">{message}</p> : null}
 
-        <section className="admin-section">
-          <div className="section-heading">
-            <h2><Plus size={20} aria-hidden="true" /> Add a book</h2>
-            <button type="button" className="secondary-button" onClick={() => setShowCategoryForm(!showCategoryForm)}>
-              <Layers3 size={16} aria-hidden="true" /> Manage categories
+        <Card className="admin-panel admin-management-card">
+          <CardHeader className="admin-panel-header">
+            <div>
+              <CardTitle><Plus size={18} aria-hidden="true" /> Add a book</CardTitle>
+              <CardDescription>Add a title to your storefront catalog.</CardDescription>
+            </div>
+            <button
+              type="button"
+              className="admin-button admin-button-outline"
+              onClick={() => setShowCategoryForm(!showCategoryForm)}
+            >
+              <Layers3 size={16} aria-hidden="true" />
+              Manage categories
             </button>
-          </div>
-          {showCategoryForm ? (
-            <form className="category-create-form" onSubmit={createCategory}>
-              <label>
-                New category
-                <input value={categoryName} onChange={(event) => setCategoryName(event.target.value)} placeholder="e.g. Contemporary fiction" required />
-              </label>
-              <button type="submit">Create category</button>
-              <div className="category-chips">
-                {categories.map((category) => <span key={category.id}>{category.name}</span>)}
-              </div>
-            </form>
-          ) : null}
-          <form className="admin-form" onSubmit={submit}>
-            <label>Title<input value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} required /></label>
-            <label>Author<input value={form.author} onChange={(event) => setForm({ ...form, author: event.target.value })} required /></label>
-            <label>Category
-              <select value={form.category_id} onChange={(event) => setForm({ ...form, category_id: Number(event.target.value) })} required>
-                <option value="0">Choose category</option>
-                {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
-              </select>
-            </label>
-            <label>Price (RWF)<input type="number" step="1" min="0" value={form.price} onChange={(event) => setForm({ ...form, price: event.target.value })} required /></label>
-            <label>Stock<input type="number" min="0" value={form.stock} onChange={(event) => setForm({ ...form, stock: Number(event.target.value) })} required /></label>
-            <label>ISBN<input value={form.isbn} onChange={(event) => setForm({ ...form, isbn: event.target.value })} /></label>
-            <label className="full-field">Description<textarea value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} /></label>
-            <button className="full-field" type="submit">Create book</button>
-          </form>
-        </section>
-
-        <section className="admin-section">
-          <h2><Layers3 size={20} aria-hidden="true" /> Catalog <span className="section-count">{books.length} books</span></h2>
-          <div className="admin-book-list">
-            {books.map((book) => (
-              <article className="admin-book-row" key={book.id}>
-                <BookCover isbn={book.isbn} title={book.title} />
-                <div>
-                  <strong>{book.title}</strong>
-                  <span>{book.author} · {book.category.name}</span>
+          </CardHeader>
+          <CardContent>
+            {showCategoryForm ? (
+              <form className="category-create-form" onSubmit={createCategory}>
+                <label>
+                  New category
+                  <input value={categoryName} onChange={(event) => setCategoryName(event.target.value)} placeholder="e.g. Contemporary fiction" required />
+                </label>
+                <button type="submit">Create category</button>
+                <div className="category-chips">
+                  {categories.map((category) => <span key={category.id}>{category.name}</span>)}
                 </div>
-                <label>Price
-                  <input type="number" step="1" defaultValue={book.price} onBlur={(event) => updateBook(book, { price: event.target.value })} />
-                </label>
-                <label>Stock
-                  <input type="number" min="0" defaultValue={book.stock} onBlur={(event) => updateBook(book, { stock: Number(event.target.value) })} />
-                </label>
-                <label>Active
-                  <select defaultValue={book.is_active ? "true" : "false"} onChange={(event) => updateBook(book, { is_active: event.target.value === "true" })}>
-                    <option value="true">Active</option>
-                    <option value="false">Inactive</option>
-                  </select>
-                </label>
-                <button type="button" className="danger-button" onClick={() => archiveBook(book)}><Archive size={15} aria-hidden="true" /> Archive</button>
-              </article>
-            ))}
-          </div>
-        </section>
+              </form>
+            ) : null}
+            <form className="admin-form" onSubmit={submit}>
+              <label>Title<input value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} required /></label>
+              <label>Author<input value={form.author} onChange={(event) => setForm({ ...form, author: event.target.value })} required /></label>
+              <label>Category
+                <select value={form.category_id} onChange={(event) => setForm({ ...form, category_id: Number(event.target.value) })} required>
+                  <option value="0">Choose category</option>
+                  {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+                </select>
+              </label>
+              <label>Price (RWF)<input type="number" step="1" min="0" value={form.price} onChange={(event) => setForm({ ...form, price: event.target.value })} required /></label>
+              <label>Stock<input type="number" min="0" value={form.stock} onChange={(event) => setForm({ ...form, stock: Number(event.target.value) })} required /></label>
+              <label>ISBN<input value={form.isbn} onChange={(event) => setForm({ ...form, isbn: event.target.value })} /></label>
+              <label className="full-field">Description<textarea value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} /></label>
+              <button className="full-field admin-button" type="submit">Create book</button>
+            </form>
+          </CardContent>
+        </Card>
+
+        <Card className="admin-panel admin-management-card">
+          <CardHeader className="admin-panel-header">
+            <div>
+              <CardTitle><Layers3 size={18} aria-hidden="true" /> Catalog</CardTitle>
+              <CardDescription>Update book details and availability.</CardDescription>
+            </div>
+            <span className="admin-count-badge">{books.length} books</span>
+          </CardHeader>
+          <CardContent>
+            <div className="admin-book-list">
+              {books.map((book) => (
+                <article className="admin-book-row" key={book.id}>
+                  <BookCover isbn={book.isbn} title={book.title} />
+                  <div className="admin-book-info">
+                    <strong>{book.title}</strong>
+                    <span>{book.author} · {book.category.name}</span>
+                  </div>
+                  <label>Price
+                    <input type="number" step="1" defaultValue={book.price} onBlur={(event) => updateBook(book, { price: event.target.value })} />
+                  </label>
+                  <label>Stock
+                    <input type="number" min="0" defaultValue={book.stock} onBlur={(event) => updateBook(book, { stock: Number(event.target.value) })} />
+                  </label>
+                  <label>Active
+                    <select defaultValue={book.is_active ? "true" : "false"} onChange={(event) => updateBook(book, { is_active: event.target.value === "true" })}>
+                      <option value="true">Active</option>
+                      <option value="false">Inactive</option>
+                    </select>
+                  </label>
+                  <button type="button" className="admin-button admin-button-danger" onClick={() => archiveBook(book)}><Archive size={15} aria-hidden="true" /> Archive</button>
+                </article>
+              ))}
+              {!books.length ? (
+                <p className="admin-empty-state">Your catalog is empty. Add your first book above.</p>
+              ) : null}
+            </div>
+          </CardContent>
+        </Card>
       </main>
     </AdminGate>
   );
