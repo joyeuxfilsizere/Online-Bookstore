@@ -58,9 +58,13 @@ For book-cover images, use Supabase Storage:
 2. Upload optimized images.
 3. Store the public storage URL in `Book.cover_url`.
 
-## Next.js frontend
+## Netlify frontend
 
-Set these variables in the Vercel project:
+The root `netlify.toml` configures Netlify to build the Next.js app from `frontend/`. Netlify's Next.js OpenNext adapter handles App Router pages and server rendering automatically; do not set a static publish directory.
+
+1. Deploy the Django API and PostgreSQL database to a separate host that supports a persistent database and long-running Python processes. Netlify will host the frontend, not this Django service.
+2. In Netlify, import the GitHub repository. The build base and command are configured in `netlify.toml`.
+3. Add these environment variables to the Netlify site:
 
 ```text
 NEXT_PUBLIC_API_URL=https://<backend-host>/api
@@ -68,7 +72,10 @@ NEXT_PUBLIC_SUPABASE_URL=https://<project>.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon-key>
 ```
 
-Add the production frontend origin to Django's `CORS_ALLOWED_ORIGINS`.
+4. Add the deployed Netlify site URL (and any custom domain) to Supabase's allowed redirect URLs. Set the Supabase Site URL to the production frontend URL.
+5. Add the Netlify production origin to Django's `CORS_ALLOWED_ORIGINS`.
+
+`NEXT_PUBLIC_*` values are included in the frontend at build time. Add them before the first deploy, then trigger a new deploy after changing them.
 
 ## Pre-launch checklist
 

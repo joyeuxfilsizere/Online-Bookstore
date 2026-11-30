@@ -81,6 +81,10 @@ Compose loads `backend/.env` into Django and overrides the database host for the
 
 The backend health check is available at `http://127.0.0.1:8000/health/`.
 
+## Deployment
+
+See the [deployment guide](docs/DEPLOYMENT.md#netlify-frontend) for Netlify frontend setup. The Django API and PostgreSQL database must be hosted separately.
+
 ## Validation
 
 ```powershell
