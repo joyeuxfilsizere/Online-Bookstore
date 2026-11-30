@@ -12,7 +12,12 @@ export function BookCard({
 }) {
   return (
     <article className={`book-card ${variant === "compact" ? "book-card-compact" : ""}`}>
-      <BookCover isbn={book.isbn} title={book.title} className="book-card-cover" />
+      <BookCover
+        coverUrl={book.cover_url}
+        isbn={book.isbn}
+        title={book.title}
+        className="book-card-cover"
+      />
       <div className="book-content">
         <span className="category">{book.category.name}</span>
         <h2>{book.title}</h2>

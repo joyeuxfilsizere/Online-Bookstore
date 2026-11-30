@@ -42,8 +42,9 @@ The frontend runs at `http://localhost:3000`.
 4. Add `http://localhost:3000` to Supabase's allowed redirect URLs; add the production frontend URL when deploying.
 5. Set the project URL and anonymous key in `frontend/.env.local`.
 6. Set `SUPABASE_URL`, `SUPABASE_JWT_AUDIENCE`, and `SUPABASE_JWT_ISSUER` in `backend/.env`.
-7. Grant an account the admin role by following [Local admin access](#local-admin-access).
-8. Customers receive an application profile automatically when they authenticate.
+7. For admin cover uploads, create a public `book-covers` bucket in **Supabase → Storage**. Set `SUPABASE_SERVICE_ROLE_KEY` and `SUPABASE_STORAGE_BUCKET=book-covers` in `backend/.env`. Keep the service-role key on the backend only; never use a `NEXT_PUBLIC_` variable for it.
+8. Grant an account the admin role by following [Local admin access](#local-admin-access).
+9. Customers receive an application profile automatically when they authenticate.
 
 Email registration collects a full name and saves it to Supabase user metadata. Google sign-in uses the name and avatar from the Google profile; existing accounts without profile metadata fall back to the email name and initials.
 
@@ -51,6 +52,8 @@ If Google sign-in reports `Unsupported provider: provider is not enabled`, the G
 
 The frontend must send the Supabase access token as `Authorization: Bearer <token>`.
 Open `http://localhost:3000/oauth/consent` to start Google sign-in directly.
+
+Book covers are uploaded through the authenticated Django API to the public Supabase Storage bucket. The admin form accepts JPEG, PNG, and WebP files up to 5 MB.
 
 ## Local admin access
 

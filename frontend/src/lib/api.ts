@@ -49,6 +49,20 @@ export async function apiGet<T>(
   return response.json() as Promise<T>;
 }
 
+function getApiErrorMessage(data: unknown, statusCode: number) {
+  if (data && typeof data === "object") {
+    if ("detail" in data) return String(data.detail);
+    if ("file" in data) {
+      const fileError = data.file;
+      if (typeof fileError === "string") return fileError;
+      if (Array.isArray(fileError) && typeof fileError[0] === "string") {
+        return fileError[0];
+      }
+    }
+  }
+  return `API request failed with status ${statusCode}`;
+}
+
 export async function apiRequest<T>(
   path: string,
   accessToken: string,
@@ -67,11 +81,30 @@ export async function apiRequest<T>(
 
   const data = await response.json().catch(() => null);
   if (!response.ok) {
-    const detail =
-      data && typeof data === "object" && "detail" in data
-        ? String(data.detail)
-        : `API request failed with status ${response.status}`;
-    throw new Error(detail);
+    throw new Error(getApiErrorMessage(data, response.status));
+  }
+
+  return data as T;
+}
+
+export async function apiUpload<T>(
+  path: string,
+  accessToken: string,
+  file: File,
+): Promise<T> {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const response = await fetch(`${API_URL}${path}`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${accessToken}` },
+    body: formData,
+    cache: "no-store",
+  });
+
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new Error(getApiErrorMessage(data, response.status));
   }
 
   return data as T;

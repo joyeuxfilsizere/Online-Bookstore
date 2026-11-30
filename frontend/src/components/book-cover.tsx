@@ -6,10 +6,12 @@ import { useState } from "react";
 export function BookCover({
   isbn,
   title,
+  coverUrl,
   className = "",
 }: {
   isbn: string | null;
   title: string;
+  coverUrl?: string;
   className?: string;
 }) {
   const localCovers: Record<string, string> = {
@@ -18,14 +20,31 @@ export function BookCover({
   };
   const coverIsbn =
     isbn === "9781524763137" ? "9781524763138" : isbn;
-  const [unavailable, setUnavailable] = useState(
-    !coverIsbn || Boolean(isbn && localCovers[isbn]),
-  );
-  const src = isbn && localCovers[isbn]
+  const isbnCover = isbn && localCovers[isbn]
     ? localCovers[isbn]
-    : coverIsbn && !unavailable
+    : coverIsbn
       ? `https://covers.openlibrary.org/b/isbn/${encodeURIComponent(coverIsbn)}-M.jpg?default=false`
       : "/book-cover-fallback.svg";
+  const storedCover = coverUrl && coverUrl !== "/images/book-placeholder.svg"
+    ? coverUrl
+    : null;
+  const preferredCover = storedCover ?? isbnCover;
+  const fallbackCover =
+    storedCover && storedCover !== isbnCover
+      ? isbnCover
+      : "/book-cover-fallback.svg";
+  const [failedPreferredCover, setFailedPreferredCover] = useState<
+    string | null
+  >(null);
+  const [failedFallbackCover, setFailedFallbackCover] = useState<string | null>(
+    null,
+  );
+  const src =
+    failedPreferredCover === preferredCover
+      ? failedFallbackCover === fallbackCover
+        ? "/book-cover-fallback.svg"
+        : fallbackCover
+      : preferredCover;
 
   return (
     <div className={`book-cover ${className}`.trim()}>
@@ -35,7 +54,10 @@ export function BookCover({
         fill
         sizes="(max-width: 620px) 140px, 112px"
         unoptimized
-        onError={() => setUnavailable(true)}
+        onError={() => {
+          if (src === preferredCover) setFailedPreferredCover(preferredCover);
+          else setFailedFallbackCover(fallbackCover);
+        }}
       />
     </div>
   );

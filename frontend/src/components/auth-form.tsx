@@ -12,10 +12,12 @@ import {
 export function AuthForm({
   initialMode,
   isModal = false,
+  returnTo: requestedReturnTo,
   onSuccess,
 }: {
   initialMode: "signin" | "signup";
   isModal?: boolean;
+  returnTo?: string;
   onSuccess?: () => void;
 }) {
   const router = useRouter();
@@ -31,7 +33,8 @@ export function AuthForm({
     setLoading(true);
     setMessage("");
     const returnTo = getSafeReturnPath(
-      new URLSearchParams(window.location.search).get("next"),
+      requestedReturnTo ??
+        new URLSearchParams(window.location.search).get("next"),
       window.location.origin,
     );
 
@@ -56,7 +59,9 @@ export function AuthForm({
       if (result.error) {
         setMessage(result.error.message);
       } else if (mode === "signup") {
-        setMessage("Account created. Check your email and confirm.");
+        setMessage(
+          "Account created. Check your email if confirmation is required.",
+        );
       } else {
         window.sessionStorage.removeItem(AUTH_RETURN_TO_KEY);
         if (onSuccess) onSuccess();
@@ -82,7 +87,8 @@ export function AuthForm({
       }
 
       const returnTo = getSafeReturnPath(
-        new URLSearchParams(window.location.search).get("next"),
+        requestedReturnTo ??
+          new URLSearchParams(window.location.search).get("next"),
         window.location.origin,
       );
       if (returnTo === "/") {

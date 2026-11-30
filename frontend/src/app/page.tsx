@@ -68,12 +68,14 @@ export default async function Home({
                 <i aria-hidden="true" />
               </div>
               <BookCover
+                coverUrl={books.results[0].cover_url}
                 isbn={books.results[0].isbn}
                 title={books.results[0].title}
                 className="hero-cover"
               />
               {books.results[1] ? (
                 <BookCover
+                  coverUrl={books.results[1].cover_url}
                   isbn={books.results[1].isbn}
                   title={books.results[1].title}
                   className="hero-cover hero-cover-secondary"
@@ -94,7 +96,12 @@ export default async function Home({
             <div className="featured-books-grid">
               {books.results.slice(0, 4).map((book) => (
                 <article className="featured-book" key={book.id}>
-                  <BookCover isbn={book.isbn} title={book.title} className="featured-cover" />
+                  <BookCover
+                    coverUrl={book.cover_url}
+                    isbn={book.isbn}
+                    title={book.title}
+                    className="featured-cover"
+                  />
                   <div className="featured-book-info">
                     <span>{book.category.name}</span>
                     <h3>{book.title}</h3>
@@ -110,6 +117,7 @@ export default async function Home({
             <section className="monthly-pick">
               <div className="monthly-cover-wrap">
                 <BookCover
+                  coverUrl={books.results[0].cover_url}
                   isbn={books.results[0].isbn}
                   title={books.results[0].title}
                   className="monthly-cover"

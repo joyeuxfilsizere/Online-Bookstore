@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/components/auth-provider";
+import { AuthDialog } from "@/components/auth-dialog";
 import { CartDrawer } from "@/components/cart-drawer";
 
 const geistSans = Geist({
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <AuthProvider>
           {children}
           <CartDrawer />
+          <AuthDialog />
         </AuthProvider>
       </body>
     </html>

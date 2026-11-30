@@ -1,12 +1,28 @@
+import os
 import uuid
 from decimal import Decimal
+from io import BytesIO
+from unittest.mock import patch
 
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
+from PIL import Image
 from rest_framework import status
 from rest_framework.test import APITestCase
 
 from .authentication import SupabaseUser
 from .models import Book, Cart, CartItem, Category, Order, OrderItem, Profile
+from .storage import upload_book_cover
+
+
+def make_png_cover():
+    image = BytesIO()
+    Image.new("RGB", (2, 2), color="white").save(image, format="PNG")
+    return SimpleUploadedFile(
+        "cover.png",
+        image.getvalue(),
+        content_type="image/png",
+    )
 
 
 class BookStoreApiTests(APITestCase):
@@ -149,3 +165,98 @@ class BookStoreApiTests(APITestCase):
         self.assertEqual(category.status_code, status.HTTP_201_CREATED)
         self.assertEqual(book.status_code, status.HTTP_201_CREATED)
         self.assertEqual(Book.objects.get(pk=book.data["id"]).stock, 4)
+
+    def test_customer_cannot_upload_book_cover(self):
+        self.client.force_authenticate(user=self.user)
+
+        with patch("api.views.upload_book_cover") as upload:
+            response = self.client.post(
+                reverse("book-cover-upload"),
+                {"file": make_png_cover()},
+                format="multipart",
+            )
+
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        upload.assert_not_called()
+
+    def test_admin_can_upload_book_cover(self):
+        admin_profile = Profile.objects.create(
+            supabase_user_id=uuid.uuid4(),
+            role=Profile.Role.ADMIN,
+        )
+        admin = SupabaseUser(
+            supabase_user_id=str(admin_profile.supabase_user_id),
+            profile=admin_profile,
+        )
+        self.client.force_authenticate(user=admin)
+
+        with patch(
+            "api.views.upload_book_cover",
+            return_value="https://example.supabase.co/storage/v1/object/public/book-covers/covers/test.png",
+        ) as upload:
+            response = self.client.post(
+                reverse("book-cover-upload"),
+                {"file": make_png_cover()},
+                format="multipart",
+            )
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(
+            response.data["cover_url"],
+            "https://example.supabase.co/storage/v1/object/public/book-covers/covers/test.png",
+        )
+        upload.assert_called_once()
+
+    def test_cover_upload_rejects_non_images(self):
+        admin_profile = Profile.objects.create(
+            supabase_user_id=uuid.uuid4(),
+            role=Profile.Role.ADMIN,
+        )
+        admin = SupabaseUser(
+            supabase_user_id=str(admin_profile.supabase_user_id),
+            profile=admin_profile,
+        )
+        self.client.force_authenticate(user=admin)
+
+        response = self.client.post(
+            reverse("book-cover-upload"),
+            {
+                "file": SimpleUploadedFile(
+                    "not-a-cover.png",
+                    b"not an image",
+                    content_type="image/png",
+                )
+            },
+            format="multipart",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("file", response.data)
+
+    def test_book_cover_is_uploaded_to_configured_supabase_bucket(self):
+        config = {
+            "SUPABASE_URL": "https://project.supabase.co",
+            "SUPABASE_SERVICE_ROLE_KEY": "server-only-test-key",
+            "SUPABASE_STORAGE_BUCKET": "book-covers",
+        }
+        with (
+            patch.dict(os.environ, config),
+            patch("api.storage.urlopen") as urlopen_mock,
+        ):
+            urlopen_mock.return_value.__enter__.return_value.read.return_value = b"{}"
+            cover_url = upload_book_cover(make_png_cover())
+
+        request = urlopen_mock.call_args.args[0]
+        object_path = request.full_url.split("/storage/v1/object/", 1)[1]
+        self.assertRegex(
+            object_path,
+            r"^book-covers/covers/[a-f0-9]{32}\.png$",
+        )
+        self.assertTrue(
+            cover_url.endswith(f"/storage/v1/object/public/{object_path}")
+        )
+        self.assertEqual(
+            request.get_header("Authorization"),
+            "Bearer server-only-test-key",
+        )
+        self.assertEqual(request.get_header("Content-type"), "image/png")

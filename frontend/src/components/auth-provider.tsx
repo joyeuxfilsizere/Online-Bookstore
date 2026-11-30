@@ -31,6 +31,12 @@ type AuthContextValue = {
   cartCount: number;
   cartCountError: string;
   refreshCartCount: () => Promise<void>;
+  authDialog: { mode: "login" | "register"; returnTo: string } | null;
+  openAuthDialog: (
+    mode: "login" | "register",
+    returnTo?: string,
+  ) => void;
+  closeAuthDialog: () => void;
   cartDrawerOpen: boolean;
   openCartDrawer: () => void;
   closeCartDrawer: () => void;
@@ -43,6 +49,9 @@ const AuthContext = createContext<AuthContextValue>({
   cartCount: 0,
   cartCountError: "",
   refreshCartCount: async () => {},
+  authDialog: null,
+  openAuthDialog: () => {},
+  closeAuthDialog: () => {},
   cartDrawerOpen: false,
   openCartDrawer: () => {},
   closeCartDrawer: () => {},
@@ -54,9 +63,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(Boolean(supabase));
   const [cartCount, setCartCount] = useState(0);
   const [cartCountError, setCartCountError] = useState("");
+  const [authDialog, setAuthDialog] =
+    useState<AuthContextValue["authDialog"]>(null);
   const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
   const cartRequestId = useRef(0);
 
+  const openAuthDialog = useCallback(
+    (mode: "login" | "register", returnTo?: string) => {
+      const currentPath =
+        typeof window === "undefined"
+          ? "/"
+          : `${window.location.pathname}${window.location.search}`;
+      const origin =
+        typeof window === "undefined" ? "http://localhost" : window.location.origin;
+      setAuthDialog({
+        mode,
+        returnTo: getSafeReturnPath(returnTo ?? currentPath, origin),
+      });
+    },
+    [],
+  );
+  const closeAuthDialog = useCallback(() => setAuthDialog(null), []);
   const openCartDrawer = useCallback(() => setCartDrawerOpen(true), []);
   const closeCartDrawer = useCallback(() => setCartDrawerOpen(false), []);
 
@@ -138,6 +165,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       cartCount,
       cartCountError,
       refreshCartCount,
+      authDialog,
+      openAuthDialog,
+      closeAuthDialog,
       cartDrawerOpen,
       openCartDrawer,
       closeCartDrawer,
@@ -148,6 +178,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       cartCount,
       cartCountError,
       refreshCartCount,
+      authDialog,
+      openAuthDialog,
+      closeAuthDialog,
       cartDrawerOpen,
       openCartDrawer,
       closeCartDrawer,

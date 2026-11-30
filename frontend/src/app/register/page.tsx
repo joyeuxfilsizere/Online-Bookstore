@@ -1,13 +1,21 @@
-import Link from "next/link";
-import { AuthForm } from "@/components/auth-form";
+"use client";
+
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/components/auth-provider";
 
 export default function RegisterPage() {
+  const router = useRouter();
+  const { openAuthDialog } = useAuth();
+
+  useEffect(() => {
+    openAuthDialog("register", "/");
+    router.replace("/");
+  }, [openAuthDialog, router]);
+
   return (
-    <main>
-      <header className="site-header">
-        <Link className="brand" href="/">BookStore</Link>
-      </header>
-      <AuthForm initialMode="signup" />
+    <main className="auth-page-loading">
+      <p className="status">Opening registration...</p>
     </main>
   );
 }

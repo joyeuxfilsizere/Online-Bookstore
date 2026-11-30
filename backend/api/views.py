@@ -4,11 +4,13 @@ from django.db.models import Count, Sum
 from django.db import transaction
 from django.db.models import Q
 from rest_framework import generics, status
+from rest_framework.parsers import MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .models import Book, Cart, CartItem, Category, Order, OrderItem, Profile
 from .permissions import IsAdminUser, IsAuthenticatedUser
+from .storage import upload_book_cover
 from .serializers import (
     BookSerializer,
     CartItemSerializer,
@@ -80,6 +82,22 @@ class BookDetailView(generics.RetrieveUpdateDestroyAPIView):
             instance.save(update_fields=["is_active"])
         else:
             instance.delete()
+
+
+class BookCoverUploadView(APIView):
+    permission_classes = [IsAdminUser]
+    parser_classes = [MultiPartParser]
+
+    def post(self, request):
+        uploaded_file = request.FILES.get("file")
+        if uploaded_file is None:
+            return Response(
+                {"file": ["Choose a cover image to upload."]},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        cover_url = upload_book_cover(uploaded_file)
+        return Response({"cover_url": cover_url}, status=status.HTTP_201_CREATED)
 
 
 class ProfileView(generics.RetrieveUpdateAPIView):

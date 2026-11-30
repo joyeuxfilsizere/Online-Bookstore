@@ -63,6 +63,8 @@ For a no-cost demo, use Netlify for the frontend, a Render Free web service for 
    | `POSTGRES_PORT` | `5432` |
    | `PGSSLMODE` | `require` |
    | `SUPABASE_URL` | `https://<project-ref>.supabase.co` |
+   | `SUPABASE_SERVICE_ROLE_KEY` | Supabase server-side service-role/secret key; never expose it to the frontend |
+   | `SUPABASE_STORAGE_BUCKET` | `book-covers` |
    | `SUPABASE_JWT_AUDIENCE` | `authenticated` |
    | `SUPABASE_JWT_ISSUER` | `https://<project-ref>.supabase.co/auth/v1` |
    | `CORS_ALLOWED_ORIGINS` | Set to the Netlify site origin in step 4 |
@@ -133,11 +135,12 @@ The Compose backend loads Django and Supabase settings from `backend/.env`; data
 
 The frontend's `/oauth/consent` route starts Google sign-in; the callback is handled by Supabase and returns users to the frontend origin.
 
-For book-cover images, use Supabase Storage:
+Book-cover uploads use Supabase Storage:
 
 1. Create a public `book-covers` bucket.
-2. Upload optimized images.
-3. Store the public storage URL in `Book.cover_url`.
+2. Set `SUPABASE_STORAGE_BUCKET=book-covers` and the Supabase service-role/secret key on the Django API service only.
+3. Admins upload JPEG, PNG, or WebP covers (up to 5 MB) through the Django API. The API validates the admin token and stores the public URL in `Book.cover_url`.
+4. Never add the service-role key to Netlify or any `NEXT_PUBLIC_*` frontend variable.
 
 ## Netlify frontend reference
 

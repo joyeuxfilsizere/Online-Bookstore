@@ -649,12 +649,15 @@ a {
   gap: 16px;
 }
 
-.cart-sign-in a {
+.cart-sign-in a,
+.cart-sign-in button {
+  border: 0;
   border-radius: 6px;
   background: var(--green);
   color: white;
   padding: 10px 14px;
   font-weight: 700;
+  cursor: pointer;
 }
 
 .checkout-success {
@@ -2465,6 +2468,100 @@ a {
   grid-column: 1 / -1;
 }
 
+.admin-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.admin-cover-picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  border: 1px dashed #cbd5ce;
+  border-radius: 8px;
+  background: #fbfcfb;
+  padding: 14px;
+}
+
+.admin-cover-field {
+  display: grid;
+  gap: 8px;
+}
+
+.admin-cover-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--admin-text);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.admin-cover-title > span {
+  border-radius: 999px;
+  background: #f4f4f5;
+  color: #52525b;
+  padding: 3px 7px;
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.admin-cover-file-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--admin-primary);
+}
+
+.admin-cover-file-control input[type="file"] {
+  width: min(100%, 440px);
+  min-height: 38px;
+  border: 1px solid #d4d4d8;
+  border-radius: 6px;
+  background: #fff;
+  color: #52525b;
+  padding: 6px;
+  font: inherit;
+  font-size: 11px;
+}
+
+.admin-cover-file-control input[type="file"]::file-selector-button {
+  margin-right: 9px;
+  border: 0;
+  border-radius: 4px;
+  background: #f4f4f5;
+  color: var(--admin-text);
+  padding: 6px 9px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-cover-field small {
+  color: var(--admin-muted);
+  font-size: 10px;
+}
+
+.admin-cover-preview {
+  position: relative;
+  width: 64px;
+  height: 92px;
+  overflow: hidden;
+  border: 1px solid var(--admin-border);
+  border-radius: 5px;
+  background: #f4f4f5;
+}
+
+.admin-cover-preview img {
+  object-fit: cover;
+}
+
+.admin-cover-error {
+  color: #b91c1c;
+  font-size: 11px;
+}
+
 .category-create-form {
   margin-bottom: 18px;
   border: 1px solid var(--admin-border);
@@ -2769,6 +2866,10 @@ a {
 
   .admin-form .full-field {
     grid-column: auto;
+  }
+
+  .admin-cover-picker {
+    grid-template-columns: 1fr;
   }
 
   .admin-book-row {

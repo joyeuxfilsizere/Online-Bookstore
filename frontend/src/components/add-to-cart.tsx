@@ -1,12 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useAuth } from "@/components/auth-provider";
 import { apiRequest } from "@/lib/api";
 
 export function AddToCart({ bookId, stock }: { bookId: number; stock: number }) {
-  const { session, refreshCartCount, openCartDrawer } = useAuth();
+  const {
+    session,
+    refreshCartCount,
+    openCartDrawer,
+    openAuthDialog,
+  } = useAuth();
   const [message, setMessage] = useState("");
 
   async function add() {
@@ -49,7 +53,13 @@ export function AddToCart({ bookId, stock }: { bookId: number; stock: number }) 
             {message}
           </button>
         ) : (
-          <Link className="cart-feedback" href="/login">{message}</Link>
+          <button
+            className="cart-feedback"
+            type="button"
+            onClick={() => openAuthDialog("login")}
+          >
+            {message}
+          </button>
         )
       ) : null}
     </div>

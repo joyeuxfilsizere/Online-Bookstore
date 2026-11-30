@@ -10,7 +10,10 @@ export function ProtectedPage({ children }: { children: React.ReactNode }) {
   const router = useRouter();
 
   useEffect(() => {
-    if (!loading && !session) router.replace("/login");
+    if (!loading && !session) {
+      const currentPath = `${window.location.pathname}${window.location.search}`;
+      router.replace(`/login?next=${encodeURIComponent(currentPath)}`);
+    }
   }, [loading, session, router]);
 
   if (loading) return <p className="status">Loading account...</p>;

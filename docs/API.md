@@ -29,6 +29,7 @@ Authorization: Bearer <supabase-access-token>
 
 - `POST/PATCH/DELETE /categories/<id>/`
 - `POST /books/`
+- `POST /book-covers/` with a multipart `file` field (JPEG, PNG, or WebP up to 5 MB)
 - `PATCH/DELETE /books/<id>/`
 - `PATCH /orders/<id>/` with a valid status
 - `GET /admin/analytics/`

@@ -3,14 +3,13 @@
 import { useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { ChevronDown, LogIn, LogOut, UserPlus, X } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth-provider";
-import { AuthForm } from "@/components/auth-form";
 import { Avatar } from "@/components/ui/avatar";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import { supabase } from "@/lib/supabase";
+import { AUTH_RETURN_TO_KEY } from "@/lib/auth-redirect";
 
-type DialogMode = "login" | "register" | "logout" | null;
+type DialogMode = "logout" | null;
 
 function getMetadataString(user: User, key: string) {
   const value = user.user_metadata[key];
@@ -40,8 +39,7 @@ function getAvatarUrl(user: User) {
 }
 
 export function AccountActions() {
-  const router = useRouter();
-  const { session } = useAuth();
+  const { session, openAuthDialog } = useAuth();
   const user = session?.user;
   const displayName = user ? getDisplayName(user) : "";
   const avatarUrl = user ? getAvatarUrl(user) : undefined;
@@ -63,8 +61,11 @@ export function AccountActions() {
         setError(signOutError.message);
         return;
       }
+      window.sessionStorage.removeItem(AUTH_RETURN_TO_KEY);
       setDialog(null);
-      router.replace("/");
+      // Avoid protected-route guards reopening sign-in while auth state clears.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.assign("/");
     } catch (signOutError) {
       setError(
         signOutError instanceof Error
@@ -110,18 +111,26 @@ export function AccountActions() {
         </DropdownMenu>
       ) : (
         <>
-          <button className="nav-action" type="button" onClick={() => setDialog("login")}>
+          <button
+            className="nav-action"
+            type="button"
+            onClick={() => openAuthDialog("login")}
+          >
             <LogIn size={16} aria-hidden="true" />
             Login
           </button>
-          <button className="nav-action nav-action-primary" type="button" onClick={() => setDialog("register")}>
+          <button
+            className="nav-action nav-action-primary"
+            type="button"
+            onClick={() => openAuthDialog("register")}
+          >
             <UserPlus size={16} aria-hidden="true" />
             Register
           </button>
         </>
       )}
 
-      {dialog ? (
+      {dialog === "logout" ? (
         <div
           className="modal-backdrop"
           onMouseDown={(event) => {
@@ -140,34 +149,20 @@ export function AccountActions() {
             >
               <X size={20} aria-hidden="true" />
             </button>
-            {dialog === "logout" ? (
-              <div className="logout-dialog">
-                <p className="eyebrow">Your account</p>
-                <h2 id="account-dialog-title">Log out?</h2>
-                <p>You will need to sign in again to manage your cart and orders.</p>
-                {error ? <p className="dialog-error">{error}</p> : null}
-                <div className="dialog-actions">
-                  <button className="secondary-button" type="button" onClick={() => setDialog(null)}>
-                    Stay signed in
-                  </button>
-                  <button className="danger-button" type="button" disabled={working} onClick={signOut}>
-                    {working ? "Logging out..." : "Log out"}
-                  </button>
-                </div>
+            <div className="logout-dialog">
+              <p className="eyebrow">Your account</p>
+              <h2 id="account-dialog-title">Log out?</h2>
+              <p>You will need to sign in again to manage your cart and orders.</p>
+              {error ? <p className="dialog-error">{error}</p> : null}
+              <div className="dialog-actions">
+                <button className="secondary-button" type="button" onClick={() => setDialog(null)}>
+                  Stay signed in
+                </button>
+                <button className="danger-button" type="button" disabled={working} onClick={signOut}>
+                  {working ? "Logging out..." : "Log out"}
+                </button>
               </div>
-            ) : (
-              <>
-                <h2 className="visually-hidden" id="account-dialog-title">
-                  {dialog === "login" ? "Login" : "Register"}
-                </h2>
-                <AuthForm
-                  key={dialog}
-                  initialMode={dialog === "login" ? "signin" : "signup"}
-                  isModal
-                  onSuccess={() => setDialog(null)}
-                />
-              </>
-            )}
+            </div>
           </section>
         </div>
       ) : null}

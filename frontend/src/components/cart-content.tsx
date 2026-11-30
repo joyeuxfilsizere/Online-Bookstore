@@ -7,7 +7,12 @@ import { useAuth } from "@/components/auth-provider";
 import { apiRequest, formatRwf, type Cart, type Order } from "@/lib/api";
 
 export function CartContent({ onClose }: { onClose?: () => void }) {
-  const { session, loading: authLoading, refreshCartCount } = useAuth();
+  const {
+    session,
+    loading: authLoading,
+    refreshCartCount,
+    openAuthDialog,
+  } = useAuth();
   const router = useRouter();
   const [cart, setCart] = useState<Cart | null>(null);
   const [message, setMessage] = useState("");
@@ -101,7 +106,15 @@ export function CartContent({ onClose }: { onClose?: () => void }) {
     return (
       <div className="cart-sign-in">
         <p>Sign in to view your cart.</p>
-        <Link href="/login" onClick={onClose}>Sign in</Link>
+        <button
+          type="button"
+          onClick={() => {
+            onClose?.();
+            openAuthDialog("login");
+          }}
+        >
+          Sign in
+        </button>
       </div>
     );
   }

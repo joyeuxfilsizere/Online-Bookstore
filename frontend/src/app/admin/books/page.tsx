@@ -1,15 +1,17 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import Image from "next/image";
+import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/components/auth-provider";
 import { AdminGate } from "@/components/admin-gate";
 import {
+  apiUpload,
   apiRequest,
   type Book,
   type Category,
   type PaginatedResponse,
 } from "@/lib/api";
-import { Archive, Layers3, Plus } from "lucide-react";
+import { Archive, ImagePlus, Layers3, Plus } from "lucide-react";
 import { BookCover } from "@/components/book-cover";
 import {
   Card,
@@ -27,9 +29,81 @@ const emptyBook = {
   description: "",
   isbn: "",
   category_id: 0,
-  cover_url: "/images/book-placeholder.svg",
   is_active: true,
 };
+
+function CoverImageInput({ onFile }: { onFile: (file: File | null) => void }) {
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  const previewRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (previewRef.current) URL.revokeObjectURL(previewRef.current);
+    };
+  }, []);
+
+  function selectFile(event: ChangeEvent<HTMLInputElement>) {
+    if (previewRef.current) URL.revokeObjectURL(previewRef.current);
+    previewRef.current = null;
+    setPreviewUrl(null);
+    setError("");
+
+    const file = event.target.files?.[0] ?? null;
+    onFile(null);
+    if (!file) return;
+
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+    if (!allowedTypes.includes(file.type)) {
+      setError("Choose a JPEG, PNG, or WebP image.");
+      event.target.value = "";
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setError("Cover images must be 5 MB or smaller.");
+      event.target.value = "";
+      return;
+    }
+
+    const nextPreviewUrl = URL.createObjectURL(file);
+    previewRef.current = nextPreviewUrl;
+    setPreviewUrl(nextPreviewUrl);
+    onFile(file);
+  }
+
+  return (
+    <div className="admin-cover-picker">
+      <label className="admin-cover-field">
+        <span className="admin-cover-title">
+          Cover image <span>Required</span>
+        </span>
+        <span className="admin-cover-file-control">
+          <ImagePlus size={18} aria-hidden="true" />
+          <span>Select cover image</span>
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={selectFile}
+            required
+          />
+        </span>
+        <small>JPEG, PNG, or WebP. Maximum file size: 5 MB.</small>
+        {error ? <span className="admin-cover-error" role="alert">{error}</span> : null}
+      </label>
+      {previewUrl ? (
+        <div className="admin-cover-preview">
+          <Image
+            src={previewUrl}
+            alt="Selected book cover preview"
+            fill
+            sizes="88px"
+            unoptimized
+          />
+        </div>
+      ) : null}
+    </div>
+  );
+}
 
 export default function AdminBooksPage() {
   const { session } = useAuth();
@@ -39,6 +113,9 @@ export default function AdminBooksPage() {
   const [categoryName, setCategoryName] = useState("");
   const [showCategoryForm, setShowCategoryForm] = useState(false);
   const [message, setMessage] = useState("");
+  const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [coverPickerKey, setCoverPickerKey] = useState(0);
+  const [savingBook, setSavingBook] = useState(false);
 
   async function load() {
     if (!session) return;
@@ -97,17 +174,35 @@ export default function AdminBooksPage() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!session) return;
+    if (!coverFile) {
+      setMessage("Choose a cover image before creating the book.");
+      return;
+    }
     if (!form.category_id) {
       setMessage("Choose a category.");
       return;
     }
+    setSavingBook(true);
+    setMessage("");
     try {
-      await apiRequest("/books/", session.access_token, "POST", form);
+      const { cover_url: coverUrl } = await apiUpload<{ cover_url: string }>(
+        "/book-covers/",
+        session.access_token,
+        coverFile,
+      );
+      await apiRequest("/books/", session.access_token, "POST", {
+        ...form,
+        cover_url: coverUrl,
+      });
       setForm(emptyBook);
+      setCoverFile(null);
+      setCoverPickerKey((key) => key + 1);
       await load();
-      setMessage("Book created.");
+      setMessage("Book created with cover.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Could not create book.");
+    } finally {
+      setSavingBook(false);
     }
   }
 
@@ -193,8 +288,19 @@ export default function AdminBooksPage() {
               <label>Price (RWF)<input type="number" step="1" min="0" value={form.price} onChange={(event) => setForm({ ...form, price: event.target.value })} required /></label>
               <label>Stock<input type="number" min="0" value={form.stock} onChange={(event) => setForm({ ...form, stock: Number(event.target.value) })} required /></label>
               <label>ISBN<input value={form.isbn} onChange={(event) => setForm({ ...form, isbn: event.target.value })} /></label>
+              <div className="full-field">
+                <CoverImageInput
+                  key={coverPickerKey}
+                  onFile={(file) => {
+                    setCoverFile(file);
+                    if (file) setMessage("");
+                  }}
+                />
+              </div>
               <label className="full-field">Description<textarea value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} /></label>
-              <button className="full-field admin-button" type="submit">Create book</button>
+              <button className="full-field admin-button" type="submit" disabled={savingBook}>
+                {savingBook ? "Uploading cover..." : "Create book"}
+              </button>
             </form>
           </CardContent>
         </Card>
@@ -211,7 +317,7 @@ export default function AdminBooksPage() {
             <div className="admin-book-list">
               {books.map((book) => (
                 <article className="admin-book-row" key={book.id}>
-                  <BookCover isbn={book.isbn} title={book.title} />
+                  <BookCover coverUrl={book.cover_url} isbn={book.isbn} title={book.title} />
                   <div className="admin-book-info">
                     <strong>{book.title}</strong>
                     <span>{book.author} · {book.category.name}</span>
