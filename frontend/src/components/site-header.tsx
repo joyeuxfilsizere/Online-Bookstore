@@ -38,12 +38,18 @@ export function SiteHeader() {
         id="primary-navigation"
         aria-label="Primary navigation"
       >
-        <Link href="/#home" onClick={closeMenu}>Home</Link>
+        {!showCustomerLinks ? (
+          <Link href="/#home" onClick={closeMenu}>Home</Link>
+        ) : null}
         <Link href="/#books" onClick={closeMenu}>Books</Link>
         <Link href="/#categories" onClick={closeMenu}>Categories</Link>
         <Link href="/#best-sellers" onClick={closeMenu}>Best Sellers</Link>
-        <Link href="/#about" onClick={closeMenu}>About Us</Link>
-        <Link href="/#contact" onClick={closeMenu}>Contact</Link>
+        {!showCustomerLinks ? (
+          <>
+            <Link href="/#about" onClick={closeMenu}>About Us</Link>
+            <Link href="/#contact" onClick={closeMenu}>Contact</Link>
+          </>
+        ) : null}
         <form
           className="site-nav-search"
           action="/#books"
