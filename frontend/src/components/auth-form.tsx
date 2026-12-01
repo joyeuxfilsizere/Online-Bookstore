@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 import {
   AUTH_RETURN_TO_KEY,
@@ -13,68 +12,13 @@ export function AuthForm({
   initialMode,
   isModal = false,
   returnTo: requestedReturnTo,
-  onSuccess,
 }: {
   initialMode: "signin" | "signup";
   isModal?: boolean;
   returnTo?: string;
-  onSuccess?: () => void;
 }) {
-  const router = useRouter();
-  const [mode, setMode] = useState<"signin" | "signup">(initialMode);
-  const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setLoading(true);
-    setMessage("");
-    const returnTo = getSafeReturnPath(
-      requestedReturnTo ??
-        new URLSearchParams(window.location.search).get("next"),
-      window.location.origin,
-    );
-
-    try {
-      if (!supabase) {
-        setMessage("Supabase environment variables are not configured.");
-        return;
-      }
-
-      const result =
-        mode === "signup"
-          ? await supabase.auth.signUp({
-              email,
-              password,
-              options: {
-                data: { full_name: fullName.trim() },
-                emailRedirectTo: window.location.origin,
-              },
-            })
-          : await supabase.auth.signInWithPassword({ email, password });
-
-      if (result.error) {
-        setMessage(result.error.message);
-      } else if (mode === "signup") {
-        setMessage(
-          "Account created. Check your email if confirmation is required.",
-        );
-      } else {
-        window.sessionStorage.removeItem(AUTH_RETURN_TO_KEY);
-        if (onSuccess) onSuccess();
-        else router.replace(returnTo);
-      }
-    } catch (error) {
-      setMessage(
-        error instanceof Error ? error.message : "Could not complete the request.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  }
 
   async function signInWithGoogle() {
     setLoading(true);
@@ -119,64 +63,27 @@ export function AuthForm({
   return (
     <>
       <section className={`auth-card${isModal ? " auth-card-modal" : ""}`}>
-        <p className="eyebrow">{mode === "signin" ? "Welcome back" : "Join us"}</p>
-        <h1>{mode === "signin" ? "Sign in" : "Create account"}</h1>
-        <form onSubmit={submit} className="stack-form">
-          {mode === "signup" ? (
-            <label>
-              Full name
-              <input
-                type="text"
-                value={fullName}
-                onChange={(event) => setFullName(event.target.value)}
-                autoComplete="name"
-                maxLength={150}
-                required
-              />
-            </label>
-          ) : null}
-          <label>
-            Email
-            <input
-              type="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              required
-            />
-          </label>
-          <label>
-            Password
-            <input
-              type="password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              minLength={6}
-              required
-            />
-          </label>
-          <button type="submit" disabled={loading}>
-            {loading ? "Please wait..." : mode === "signin" ? "Sign in" : "Sign up"}
-          </button>
-        </form>
-        <div className="auth-divider"><span>or</span></div>
+        <p className="eyebrow">
+          {initialMode === "signin" ? "Welcome back" : "Join us"}
+        </p>
+        <h1>
+          {initialMode === "signin"
+            ? "Sign in with Google"
+            : "Create an account with Google"}
+        </h1>
+        <p>
+          Use your Google account to continue. New customers can register
+          automatically.
+        </p>
         <button
           className="oauth-button"
           type="button"
           disabled={loading}
           onClick={signInWithGoogle}
         >
-          Continue with Google
+          {loading ? "Connecting..." : "Continue with Google"}
         </button>
         {message ? <p className="status">{message}</p> : null}
-        <button
-          className="text-button"
-          type="button"
-          onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
-        >
-          {mode === "signin"
-            ? "Need an account? Register"
-            : "Already have an account? Login"}
-        </button>
         {!isModal ? (
           <p className="auth-back">
             <Link href="/">Back to books</Link>
