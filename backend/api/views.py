@@ -84,6 +84,28 @@ class BookDetailView(generics.RetrieveUpdateDestroyAPIView):
             instance.delete()
 
 
+class BestSellingBooksView(APIView):
+    permission_classes = []
+
+    def get(self, request):
+        sales_statuses = [
+            Order.Status.PAID,
+            Order.Status.PROCESSING,
+            Order.Status.SHIPPED,
+            Order.Status.COMPLETED,
+        ]
+        books = (
+            Book.objects.filter(
+                is_active=True,
+                order_items__order__status__in=sales_statuses,
+            )
+            .select_related("category")
+            .annotate(sales_count=Sum("order_items__qty"))
+            .order_by("-sales_count", "title")[:8]
+        )
+        return Response(BookSerializer(books, many=True).data)
+
+
 class BookCoverUploadView(APIView):
     permission_classes = [IsAdminUser]
     parser_classes = [MultiPartParser]

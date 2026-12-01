@@ -83,6 +83,10 @@ For a no-cost demo, use Netlify for the frontend, a Render Free web service for 
    | `NEXT_PUBLIC_API_URL` | `https://<api-service>.onrender.com/api` |
    | `NEXT_PUBLIC_SUPABASE_URL` | `https://<project-ref>.supabase.co` |
    | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon/publishable key |
+   | `NEXT_PUBLIC_CONTACT_EMAIL` | Optional bookstore contact email |
+   | `NEXT_PUBLIC_CONTACT_PHONE` | Optional bookstore contact phone |
+   | `NEXT_PUBLIC_INSTAGRAM_URL` | Optional Instagram profile URL |
+   | `NEXT_PUBLIC_FACEBOOK_URL` | Optional Facebook profile URL |
 
 4. Deploy the site and note its production URL, such as `https://<site>.netlify.app`. These `NEXT_PUBLIC_*` values are compiled into the frontend, so redeploy after changing them.
 

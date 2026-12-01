@@ -3,7 +3,7 @@
 import { ShoppingBag } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
 
-export function CartNavLink() {
+export function CartNavLink({ onOpen }: { onOpen?: () => void }) {
   const {
     cartCount,
     cartCountError,
@@ -19,7 +19,10 @@ export function CartNavLink() {
         aria-label={`Cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`}
         aria-controls="cart-drawer"
         aria-expanded={cartDrawerOpen}
-        onClick={openCartDrawer}
+        onClick={() => {
+          onOpen?.();
+          openCartDrawer();
+        }}
       >
         <ShoppingBag size={16} aria-hidden="true" />
         Cart

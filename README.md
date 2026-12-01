@@ -41,6 +41,7 @@ The frontend runs at `http://localhost:3000`.
 3. To enable Google sign-in, create an OAuth client in Google Cloud, enable the Google provider in **Supabase → Authentication → Providers**, and enter the Google client ID and secret there. Set the authorized redirect URI in Google to `https://<project-ref>.supabase.co/auth/v1/callback`.
 4. Add `http://localhost:3000` to Supabase's allowed redirect URLs; add the production frontend URL when deploying.
 5. Set the project URL and anonymous key in `frontend/.env.local`.
+   Optional contact details and social profile URLs can also be set there; leave them blank to show placeholders.
 6. Set `SUPABASE_URL`, `SUPABASE_JWT_AUDIENCE`, and `SUPABASE_JWT_ISSUER` in `backend/.env`.
 7. For admin cover uploads, create a public `book-covers` bucket in **Supabase → Storage**. Set `SUPABASE_SERVICE_ROLE_KEY` and `SUPABASE_STORAGE_BUCKET=book-covers` in `backend/.env`. Keep the service-role key on the backend only; never use a `NEXT_PUBLIC_` variable for it.
 8. Grant an account the admin role by following [Local admin access](#local-admin-access).

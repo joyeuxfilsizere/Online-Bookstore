@@ -8,11 +8,13 @@ export function BookCover({
   title,
   coverUrl,
   className = "",
+  priority = false,
 }: {
   isbn: string | null;
   title: string;
   coverUrl?: string;
   className?: string;
+  priority?: boolean;
 }) {
   const localCovers: Record<string, string> = {
     "9780435902849": "/river-between-cover.svg",
@@ -52,6 +54,7 @@ export function BookCover({
         src={src}
         alt={`Cover of ${title}`}
         fill
+        priority={priority}
         sizes="(max-width: 620px) 140px, 112px"
         unoptimized
         onError={() => {

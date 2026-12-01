@@ -125,7 +125,7 @@ export function AccountActions() {
             onClick={() => openAuthDialog("register")}
           >
             <UserPlus size={16} aria-hidden="true" />
-            Register
+            Sign Up
           </button>
         </>
       )}

@@ -68,6 +68,59 @@ class BookStoreApiTests(APITestCase):
         self.assertEqual(id_response.status_code, status.HTTP_200_OK)
         self.assertEqual(id_response.data["count"], 1)
 
+    def test_best_sellers_rank_eligible_sales_and_exclude_other_statuses(self):
+        runner_up = Book.objects.create(
+            category=self.category,
+            title="Runner Up",
+            author="Test Author",
+            price=Decimal("18.00"),
+            stock=8,
+        )
+        inactive_book = Book.objects.create(
+            category=self.category,
+            title="Inactive Book",
+            author="Test Author",
+            price=Decimal("12.00"),
+            stock=0,
+            is_active=False,
+        )
+
+        def record_order_item(book, order_status, qty):
+            order = Order.objects.create(
+                supabase_user_id=self.user_id,
+                total=book.price * qty,
+                status=order_status,
+            )
+            OrderItem.objects.create(
+                order=order,
+                book=book,
+                title_snapshot=book.title,
+                author_snapshot=book.author,
+                price_snapshot=book.price,
+                qty=qty,
+            )
+
+        record_order_item(self.book, Order.Status.PAID, 2)
+        record_order_item(self.book, Order.Status.SHIPPED, 3)
+        record_order_item(self.book, Order.Status.CANCELLED, 100)
+        record_order_item(runner_up, Order.Status.PROCESSING, 4)
+        record_order_item(runner_up, Order.Status.PENDING, 100)
+        record_order_item(inactive_book, Order.Status.COMPLETED, 500)
+
+        response = self.client.get(reverse("book-best-sellers"))
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            [book["title"] for book in response.data],
+            ["Test Book", "Runner Up"],
+        )
+
+    def test_best_sellers_are_empty_without_eligible_sales(self):
+        response = self.client.get(reverse("book-best-sellers"))
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data, [])
+
     def test_cart_checkout_reduces_stock_and_preserves_price(self):
         self.client.force_authenticate(user=self.user)
         cart = Cart.objects.create(supabase_user_id=self.user_id)

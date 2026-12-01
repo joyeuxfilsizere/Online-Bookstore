@@ -7,11 +7,14 @@ import { apiRequest } from "@/lib/api";
 export function AddToCart({ bookId, stock }: { bookId: number; stock: number }) {
   const {
     session,
+    profile,
     refreshCartCount,
     openCartDrawer,
     openAuthDialog,
   } = useAuth();
   const [message, setMessage] = useState("");
+
+  if (session && profile?.role === "admin") return null;
 
   async function add() {
     if (!session) {

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Book } from "@/lib/api";
 import { formatRwf } from "@/lib/api";
 import { AddToCart } from "@/components/add-to-cart";
@@ -8,10 +9,13 @@ export function BookCard({
   variant = "standard",
 }: {
   book: Book;
-  variant?: "standard" | "compact";
+  variant?: "standard" | "compact" | "featured";
 }) {
   return (
-    <article className={`book-card ${variant === "compact" ? "book-card-compact" : ""}`}>
+    <article
+      className={`book-card book-card-${variant}`}
+      aria-label={`${book.title} by ${book.author}`}
+    >
       <BookCover
         coverUrl={book.cover_url}
         isbn={book.isbn}
@@ -25,8 +29,15 @@ export function BookCard({
         <p className="description">{book.description}</p>
         <div className="book-footer">
           <strong>{formatRwf(book.price)}</strong>
-          <span>{book.stock > 0 ? `${book.stock} in stock` : "Out of stock"}</span>
-          <AddToCart bookId={book.id} stock={book.stock} />
+          <span className={book.stock > 0 ? "book-availability" : "book-availability out-of-stock"}>
+            {book.stock > 0 ? `${book.stock} in stock` : "Out of stock"}
+          </span>
+          <div className="book-card-actions">
+            <Link className="book-details-link" href={`/books/${book.id}`}>
+              View Details
+            </Link>
+            <AddToCart bookId={book.id} stock={book.stock} />
+          </div>
         </div>
       </div>
     </article>

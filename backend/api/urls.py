@@ -6,6 +6,7 @@ urlpatterns = [
     path("categories/", views.CategoryListView.as_view(), name="category-list"),
     path("categories/<int:pk>/", views.CategoryDetailView.as_view(), name="category-detail"),
     path("books/", views.BookListView.as_view(), name="book-list"),
+    path("books/best-sellers/", views.BestSellingBooksView.as_view(), name="book-best-sellers"),
     path("books/<int:pk>/", views.BookDetailView.as_view(), name="book-detail"),
     path("book-covers/", views.BookCoverUploadView.as_view(), name="book-cover-upload"),
     path("profile/", views.ProfileView.as_view(), name="profile"),

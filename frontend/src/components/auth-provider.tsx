@@ -11,7 +11,7 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import type { Session, User } from "@supabase/supabase-js";
-import { apiRequest, type Cart } from "@/lib/api";
+import { apiRequest, type Cart, type Profile } from "@/lib/api";
 import {
   AUTH_RETURN_TO_KEY,
   getSafeReturnPath,
@@ -31,6 +31,9 @@ type AuthContextValue = {
   cartCount: number;
   cartCountError: string;
   refreshCartCount: () => Promise<void>;
+  profile: Profile | null;
+  profileLoading: boolean;
+  profileError: string;
   authDialog: { mode: "login" | "register"; returnTo: string } | null;
   openAuthDialog: (
     mode: "login" | "register",
@@ -42,6 +45,12 @@ type AuthContextValue = {
   closeCartDrawer: () => void;
 };
 
+type ProfileState = {
+  userId: string;
+  profile?: Profile;
+  error?: string;
+};
+
 const AuthContext = createContext<AuthContextValue>({
   session: null,
   user: null,
@@ -49,6 +58,9 @@ const AuthContext = createContext<AuthContextValue>({
   cartCount: 0,
   cartCountError: "",
   refreshCartCount: async () => {},
+  profile: null,
+  profileLoading: false,
+  profileError: "",
   authDialog: null,
   openAuthDialog: () => {},
   closeAuthDialog: () => {},
@@ -63,10 +75,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(Boolean(supabase));
   const [cartCount, setCartCount] = useState(0);
   const [cartCountError, setCartCountError] = useState("");
+  const [profileState, setProfileState] = useState<ProfileState | null>(null);
   const [authDialog, setAuthDialog] =
     useState<AuthContextValue["authDialog"]>(null);
   const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
   const cartRequestId = useRef(0);
+  const currentProfileState =
+    session && profileState?.userId === session.user.id ? profileState : null;
+  const profile = currentProfileState?.profile ?? null;
+  const profileLoading = Boolean(session && !currentProfileState);
+  const profileError = currentProfileState?.error ?? "";
 
   const openAuthDialog = useCallback(
     (mode: "login" | "register", returnTo?: string) => {
@@ -105,6 +123,36 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [session]);
 
   useEffect(() => {
+    if (!session) return;
+
+    let ignore = false;
+    apiRequest<Profile>("/profile/", session.access_token)
+      .then((nextProfile) => {
+        if (!ignore) {
+          setProfileState({
+            userId: session.user.id,
+            profile: nextProfile,
+          });
+        }
+      })
+      .catch((error: unknown) => {
+        if (!ignore) {
+          setProfileState({
+            userId: session.user.id,
+            error:
+              error instanceof Error
+                ? error.message
+                : "Could not load account.",
+          });
+        }
+      });
+
+    return () => {
+      ignore = true;
+    };
+  }, [session]);
+
+  useEffect(() => {
     if (!supabase) {
       return;
     }
@@ -118,6 +166,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setSession(nextSession);
       setLoading(false);
       if (!nextSession) {
+        setProfileState(null);
         cartRequestId.current += 1;
         setCartCount(0);
         setCartCountError("");
@@ -165,6 +214,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       cartCount,
       cartCountError,
       refreshCartCount,
+      profile,
+      profileLoading,
+      profileError,
       authDialog,
       openAuthDialog,
       closeAuthDialog,
@@ -178,6 +230,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       cartCount,
       cartCountError,
       refreshCartCount,
+      profile,
+      profileLoading,
+      profileError,
       authDialog,
       openAuthDialog,
       closeAuthDialog,

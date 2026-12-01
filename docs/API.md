@@ -6,6 +6,7 @@ Base URL: `/api`
 
 - `GET /categories/`
 - `GET /books/`
+- `GET /books/best-sellers/` (top books by quantity in paid, processing, shipped, and completed orders)
 - `GET /books/<id>/`
 - `GET /books/` supports `search` and `category` query parameters.
 
