@@ -50,22 +50,24 @@ export function SiteHeader() {
             <Link href="/#contact" onClick={closeMenu}>Contact</Link>
           </>
         ) : null}
-        <form
-          className="site-nav-search"
-          action="/#books"
-          role="search"
-          onSubmit={closeMenu}
-        >
-          <input
-            type="search"
-            name="search"
-            aria-label="Search books"
-            placeholder="Search books"
-          />
-          <button type="submit" aria-label="Search">
-            <Search size={16} aria-hidden="true" />
-          </button>
-        </form>
+        {!session ? (
+          <form
+            className="site-nav-search"
+            action="/#books"
+            role="search"
+            onSubmit={closeMenu}
+          >
+            <input
+              type="search"
+              name="search"
+              aria-label="Search books"
+              placeholder="Search books"
+            />
+            <button type="submit" aria-label="Search">
+              <Search size={16} aria-hidden="true" />
+            </button>
+          </form>
+        ) : null}
         {showCart ? <CartNavLink onOpen={closeMenu} /> : null}
         {session && showCustomerLinks ? (
           <>
