@@ -6,27 +6,35 @@ export function DropdownMenu({
   label,
   trigger,
   children,
+  onClose,
 }: {
   label: string;
   trigger: ReactNode;
   children: ReactNode;
+  onClose?: () => void;
 }) {
   const menuRef = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
+    function closeMenu() {
+      if (!menuRef.current?.open) return;
+      menuRef.current.open = false;
+      onClose?.();
+    }
+
     function closeOnOutsideClick(event: PointerEvent) {
       if (
         event.target instanceof Node &&
         menuRef.current?.open &&
         !menuRef.current.contains(event.target)
       ) {
-        menuRef.current.open = false;
+        closeMenu();
       }
     }
 
     function closeOnEscape(event: KeyboardEvent) {
       if (event.key !== "Escape" || !menuRef.current?.open) return;
-      menuRef.current.open = false;
+      closeMenu();
       menuRef.current.querySelector("summary")?.focus();
     }
 
@@ -36,7 +44,7 @@ export function DropdownMenu({
       document.removeEventListener("pointerdown", closeOnOutsideClick);
       document.removeEventListener("keydown", closeOnEscape);
     };
-  }, []);
+  }, [onClose]);
 
   return (
     <details className="account-dropdown" ref={menuRef}>

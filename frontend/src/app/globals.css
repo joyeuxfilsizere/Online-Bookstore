@@ -257,6 +257,16 @@ a {
   box-shadow: 0 12px 32px rgba(29, 39, 29, 0.16);
 }
 
+.account-dropdown-content:has(.logout-dialog) {
+  width: min(340px, calc(100vw - 32px));
+  padding: 16px;
+}
+
+.logout-dialog {
+  position: relative;
+  padding: 18px 4px 4px;
+}
+
 .account-dropdown-user {
   display: grid;
   gap: 4px;

@@ -82,6 +82,7 @@ export function AccountActions() {
       {user ? (
         <DropdownMenu
           label={`Account menu for ${displayName}`}
+          onClose={() => setDialog(null)}
           trigger={
             <span className="account-trigger">
               <Avatar
@@ -94,20 +95,67 @@ export function AccountActions() {
             </span>
           }
         >
-          <div className="account-dropdown-user">
-            <strong>{displayName}</strong>
-            {user.email ? <span>{user.email}</span> : null}
-          </div>
-          <div className="account-dropdown-separator" />
-          <button
-            className="account-dropdown-item"
-            type="button"
-            disabled={working}
-            onClick={() => setDialog("logout")}
-          >
-            <LogOut size={16} aria-hidden="true" />
-            Log out
-          </button>
+          {dialog === "logout" ? (
+            <div
+              className="logout-dialog"
+              role="dialog"
+              aria-labelledby="logout-dialog-title"
+            >
+              <button
+                className="modal-close"
+                type="button"
+                aria-label="Close dialog"
+                onClick={() => setDialog(null)}
+              >
+                <X size={20} aria-hidden="true" />
+              </button>
+              <p className="eyebrow">Your account</p>
+              <h2 id="logout-dialog-title">Log out?</h2>
+              <p>You will need to sign in again to manage your cart and orders.</p>
+              {error ? <p className="dialog-error">{error}</p> : null}
+              <div className="dialog-actions">
+                <button
+                  className="secondary-button"
+                  type="button"
+                  onClick={() => setDialog(null)}
+                >
+                  Stay signed in
+                </button>
+                <button
+                  className="danger-button"
+                  type="button"
+                  disabled={working}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    void signOut();
+                  }}
+                >
+                  {working ? "Logging out..." : "Log out"}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <>
+              <div className="account-dropdown-user">
+                <strong>{displayName}</strong>
+                {user.email ? <span>{user.email}</span> : null}
+              </div>
+              <div className="account-dropdown-separator" />
+              <button
+                className="account-dropdown-item"
+                type="button"
+                disabled={working}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setError("");
+                  setDialog("logout");
+                }}
+              >
+                <LogOut size={16} aria-hidden="true" />
+                Log out
+              </button>
+            </>
+          )}
         </DropdownMenu>
       ) : (
         <>
@@ -130,42 +178,6 @@ export function AccountActions() {
         </>
       )}
 
-      {dialog === "logout" ? (
-        <div
-          className="modal-backdrop"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setDialog(null);
-          }}
-          onKeyDown={(event) => {
-            if (event.key === "Escape") setDialog(null);
-          }}
-        >
-          <section className="account-dialog" role="dialog" aria-modal="true" aria-labelledby="account-dialog-title">
-            <button
-              className="modal-close"
-              type="button"
-              aria-label="Close dialog"
-              onClick={() => setDialog(null)}
-            >
-              <X size={20} aria-hidden="true" />
-            </button>
-            <div className="logout-dialog">
-              <p className="eyebrow">Your account</p>
-              <h2 id="account-dialog-title">Log out?</h2>
-              <p>You will need to sign in again to manage your cart and orders.</p>
-              {error ? <p className="dialog-error">{error}</p> : null}
-              <div className="dialog-actions">
-                <button className="secondary-button" type="button" onClick={() => setDialog(null)}>
-                  Stay signed in
-                </button>
-                <button className="danger-button" type="button" disabled={working} onClick={signOut}>
-                  {working ? "Logging out..." : "Log out"}
-                </button>
-              </div>
-            </div>
-          </section>
-        </div>
-      ) : null}
     </>
   );
 }
